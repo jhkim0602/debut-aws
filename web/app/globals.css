@@ -1,0 +1,953 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  font-family: inherit;
+  /* Tailwind font-sans handles this via config */
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Hide scrollbar while keeping scroll functionality */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Monaco Editor Execution Highlight */
+  .line-execution-highlight {
+    background-color: rgba(34, 197, 94, 0.2) !important;
+    border-left: 2px solid #22c55e;
+  }
+
+  .dark .line-execution-highlight {
+    background-color: rgba(34, 197, 94, 0.15) !important;
+    border-left: 2px solid #4ade80;
+  }
+}
+
+@layer base {
+  :root {
+    /* Debut 브랜드 컬러 - 초록색 테마 */
+    --background: 216 33% 96%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Primary: Debut 그린 */
+    --primary: 90 43% 51%;
+    --primary-foreground: 210 40% 98%;
+
+    /* Secondary: 소프트 블루 그레이 */
+    --secondary: 215 32% 91%;
+    --secondary-foreground: 215 30% 32%;
+
+    /* Muted: 연한 블루 그레이 */
+    --muted: 215 28% 92%;
+    --muted-foreground: 216 17% 46%;
+
+    /* Accent: 라이트 블루 세컨더리 */
+    --accent: 213 80% 94%;
+    --accent-foreground: 214 46% 24%;
+
+    /* Destructive: 소프트 레드 */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    /* Border: 블루 그레이 보더 */
+    --border: 214 32% 86%;
+    --input: 214 32% 86%;
+    --ring: 90 43% 51%;
+
+    /* Chart colors */
+    --chart-1: 214 90% 59%;
+    --chart-2: 170 55% 42%;
+    --chart-3: 199 37% 31%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+
+    --radius: 0.75rem;
+
+    /* Sidebar - 테마에 맞춰 업데이트 */
+    --sidebar-background: 216 33% 96%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 90 43% 51%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 213 80% 94%;
+    --sidebar-accent-foreground: 214 46% 24%;
+    --sidebar-border: 214 32% 86%;
+    --sidebar-ring: 90 43% 51%;
+  }
+
+  .dark {
+    /* 다크 모드 - Debut 다크 테마 */
+    color-scheme: dark;
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+
+    /* Sidebar Dark */
+    --sidebar-background: 0 0% 3.9%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 0 0% 98%;
+    --sidebar-primary-foreground: 0 0% 9%;
+    --sidebar-accent: 0 0% 14.9%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 0 0% 14.9%;
+    --sidebar-ring: 0 0% 83.1%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Custom animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ping-subtle {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@property --site-helper-ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes site-helper-ring-fill {
+  0% {
+    --site-helper-ring-angle: 0deg;
+  }
+
+  72%,
+  100% {
+    --site-helper-ring-angle: 360deg;
+  }
+}
+
+.site-helper-chat-trigger {
+  isolation: isolate;
+}
+
+.site-helper-chat-trigger::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: 0;
+  border-radius: 9999px;
+  background:
+    conic-gradient(
+      from 0deg,
+      hsl(var(--primary)) 0deg,
+      hsl(var(--primary)) var(--site-helper-ring-angle),
+      hsl(var(--primary) / 0.16) var(--site-helper-ring-angle),
+      hsl(var(--primary) / 0.16) 360deg
+    );
+  box-shadow:
+    0 0 0 1px hsl(var(--primary) / 0.18),
+    0 16px 38px hsl(90 43% 51% / 0.28);
+  transform: scaleX(-1);
+  animation: none;
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 5px),
+    #000 calc(100% - 4px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 5px),
+    #000 calc(100% - 4px)
+  );
+}
+
+.site-helper-chat-trigger:hover::before {
+  animation: site-helper-ring-fill 0.7s linear 1 forwards;
+}
+
+/* 한 번 채워진 뒤에는 링을 가득 찬 상태로 고정하고 더 이상 애니메이션이 돌지 않도록 */
+.site-helper-chat-trigger.is-filled::before {
+  --site-helper-ring-angle: 360deg;
+  animation: none;
+}
+.site-helper-chat-trigger.is-filled:hover::before {
+  animation: none;
+}
+
+.site-helper-chat-mascot {
+  filter: drop-shadow(0 8px 12px rgba(61, 90, 34, 0.18));
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.animate-ping-subtle {
+  animation: ping-subtle 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Delay classes for staggered appearance */
+.animation-delay-100 {
+  animation-delay: 100ms;
+}
+
+.animation-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animation-delay-300 {
+  animation-delay: 300ms;
+}
+
+.animation-delay-500 {
+  animation-delay: 500ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .animate-ping-subtle,
+  .site-helper-chat-trigger::before {
+    animation: none;
+  }
+}
+
+/* Skeleton shimmer animation */
+@keyframes shimmer {
+  0% {
+    background-position: -400% 0;
+  }
+  100% {
+    background-position: 400% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #e8edf2 25%,
+    #f4f6f9 50%,
+    #e8edf2 75%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.ai-thinking-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    #64748b 0%,
+    #0f172a 24%,
+    #cbd5e1 50%,
+    #0f172a 76%,
+    #64748b 100%
+  );
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.2s linear infinite;
+}
+
+.assistant-avatar-mark {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 9999px;
+  opacity: 0.78;
+}
+
+.assistant-avatar-mark::before,
+.assistant-avatar-mark::after {
+  content: "";
+  position: absolute;
+  inset: 1px 6px;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 10px hsl(var(--primary) / 0.28);
+}
+
+.assistant-avatar-mark::after {
+  transform: rotate(90deg);
+}
+
+.assistant-avatar-mark {
+  background:
+    linear-gradient(hsl(var(--primary)), hsl(var(--primary))) center / 2px 12px no-repeat,
+    linear-gradient(hsl(var(--primary)), hsl(var(--primary))) center / 12px 2px no-repeat;
+  transform: rotate(45deg);
+}
+
+.assistant-avatar-mark-active {
+  animation: assistant-avatar-spin 1.6s linear infinite,
+    assistant-avatar-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes assistant-avatar-spin {
+  to {
+    transform: rotate(405deg);
+  }
+}
+
+@keyframes assistant-avatar-pulse {
+  from {
+    opacity: 0.55;
+    filter: saturate(0.85);
+  }
+  to {
+    opacity: 1;
+    filter: saturate(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-thinking-shimmer {
+    animation: none;
+    background-position: 50% 50%;
+  }
+
+  .assistant-avatar-mark-active {
+    animation: none;
+  }
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #1e293b 25%,
+    #2d3f55 50%,
+    #1e293b 75%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* Gradient backgrounds */
+.gradient-bg {
+  background: linear-gradient(135deg,
+      hsl(var(--primary) / 0.1) 0%,
+      hsl(var(--accent) / 0.1) 100%);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Card hover effects */
+.card-hover {
+  @apply transition-all duration-300 ease-out;
+}
+
+.card-hover:hover {
+  @apply shadow-xl shadow-primary/10 -translate-y-2;
+}
+
+.dark .card-hover:hover {
+  @apply shadow-xl shadow-primary/20 -translate-y-2;
+  background-color: hsl(217 33% 20%);
+}
+
+/* Glass morphism effect */
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .glass {
+  background: rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Hide scrollbar globally */
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Tiptap / ProseMirror Image Styling */
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  margin: 1rem 0;
+  max-height: 500px;
+  /* Prevent overly tall images */
+  object-fit: contain;
+  /* OR cover depending on preference, contain is safer for tech diagrams */
+  display: block;
+  /* Ensure margin works */
+}
+
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid hsl(var(--primary));
+}
+
+/* Hide React Flow Attribution (Allowed by MIT License) */
+.react-flow__attribution {
+  display: none !important;
+}
+
+/* ─────────────────────────────────────────
+   Excalidraw 브랜드 컬러 오버라이드
+   Debut 그린: hsl(90, 43%, 51%) = #82B84C
+   ───────────────────────────────────────── */
+
+/* 라이트 모드 */
+.excalidraw {
+  --color-primary:              #82B84C;
+  --color-primary-darker:       #6A9A3C;
+  --color-primary-darkest:      #527830;
+  --color-primary-light:        #B5D58A;
+  --color-primary-light-darker: #9CC66A;
+  --color-brand-active:         #82B84C;
+  --color-brand-hover:          #6A9A3C;
+  --color-selection:            rgba(130, 184, 76, 0.12);
+  --color-on-primary-container: #3D5A22;
+  --color-surface-primary-container: #E8F5D4;
+}
+
+/* 다크 모드 (Excalidraw 자체 다크 테마) */
+.excalidraw.dark {
+  --color-primary:              #9CC66A;
+  --color-primary-darker:       #82B84C;
+  --color-primary-darkest:      #6A9A3C;
+  --color-primary-light:        #3D5A22;
+  --color-primary-light-darker: #2E4418;
+  --color-brand-active:         #9CC66A;
+  --color-brand-hover:          #82B84C;
+  --color-selection:            rgba(156, 198, 106, 0.15);
+  --color-on-primary-container: #B5D58A;
+  --color-surface-primary-container: #2A4018;
+}
+
+/* ─────────────────────────────────────────
+   FullCalendar — Debut 톤 오버라이드
+   채용공고 캘린더(/my/job-postings)의 .fc-* 기본 스타일을 한 톤 부드럽게.
+   ───────────────────────────────────────── */
+.fc {
+  font-family: inherit;
+  font-size: 13px;
+}
+
+/* 헤더 (월 타이틀 + 이동 버튼) */
+.fc .fc-toolbar.fc-header-toolbar {
+  margin-bottom: 0.875rem;
+}
+.fc .fc-toolbar-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  letter-spacing: -0.01em;
+}
+
+/* prev / next / today 버튼 — ghost 톤 */
+.fc .fc-button-primary {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  box-shadow: none;
+  text-transform: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.fc .fc-button-primary:hover {
+  background: hsl(var(--muted));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+.fc .fc-button-primary:not(:disabled):active,
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  background: hsl(var(--muted));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+  box-shadow: none;
+}
+.fc .fc-button-primary:focus,
+.fc .fc-button-primary:focus-visible {
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.25);
+  outline: none;
+}
+.fc .fc-button-primary:disabled {
+  background: hsl(var(--muted) / 0.4);
+  border-color: hsl(var(--border));
+  color: hsl(var(--muted-foreground) / 0.5);
+  opacity: 1;
+}
+.fc .fc-button-group {
+  gap: 4px;
+}
+.fc .fc-button-group > .fc-button {
+  border-radius: 8px !important;
+  margin: 0;
+}
+
+/* 그리드 라인 옅게 */
+.fc-theme-standard td,
+.fc-theme-standard th,
+.fc-theme-standard .fc-scrollgrid {
+  border-color: hsl(var(--border));
+}
+.fc-theme-standard .fc-scrollgrid {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* 요일 헤더 */
+.fc .fc-col-header-cell {
+  background: hsl(var(--muted) / 0.35);
+  padding: 6px 0;
+}
+.fc .fc-col-header-cell-cushion {
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+  font-size: 12px;
+  padding: 4px 6px;
+  text-decoration: none;
+}
+.fc .fc-col-header-cell:first-child .fc-col-header-cell-cushion {
+  color: hsl(0 55% 60%);
+}
+.fc .fc-col-header-cell:last-child .fc-col-header-cell-cushion {
+  color: hsl(214 55% 55%);
+}
+
+/* 날짜 셀 */
+.fc .fc-daygrid-day {
+  transition: background-color 120ms ease;
+}
+.fc .fc-daygrid-day:hover {
+  background: hsl(var(--muted) / 0.4);
+}
+.fc .fc-daygrid-day-number {
+  font-size: 12px;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  padding: 6px 8px;
+  text-decoration: none;
+}
+.fc .fc-day-other .fc-daygrid-day-number {
+  color: hsl(var(--muted-foreground) / 0.5);
+}
+.fc .fc-day-sun:not(.fc-day-today) .fc-daygrid-day-number {
+  color: hsl(0 55% 58%);
+}
+.fc .fc-day-sat:not(.fc-day-today) .fc-daygrid-day-number {
+  color: hsl(214 55% 52%);
+}
+
+/* 오늘 — Debut 그린 옅은 톤 */
+.fc .fc-day-today {
+  background: hsl(var(--primary) / 0.07) !important;
+}
+.fc .fc-day-today .fc-daygrid-day-number {
+  color: hsl(var(--primary));
+  font-weight: 700;
+}
+
+/* 이벤트 컨테이너 — 기본 배경/보더 제거 (eventContent에서 알약형으로 직접 그림) */
+.fc-daygrid-event {
+  background: transparent !important;
+  border: none !important;
+  margin: 1px 4px;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: none;
+}
+.fc-daygrid-event:hover {
+  filter: brightness(0.96);
+}
+.fc-daygrid-event:focus,
+.fc-daygrid-event:focus-visible {
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.3);
+  outline: none;
+  border-radius: 6px;
+}
+.fc-daygrid-day-events {
+  margin-top: 2px;
+  padding: 0 2px;
+}
+.fc .fc-daygrid-more-link {
+  font-size: 11px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  padding: 2px 6px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.fc .fc-daygrid-more-link:hover {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+/* 다크 모드 보정 — 일/토 색 채도를 낮춰 너무 튀지 않도록 */
+.dark .fc .fc-col-header-cell:first-child .fc-col-header-cell-cushion,
+.dark .fc .fc-day-sun:not(.fc-day-today) .fc-daygrid-day-number {
+  color: hsl(0 45% 65%);
+}
+.dark .fc .fc-col-header-cell:last-child .fc-col-header-cell-cushion,
+.dark .fc .fc-day-sat:not(.fc-day-today) .fc-daygrid-day-number {
+  color: hsl(214 45% 65%);
+}
+
+/*
+ * 이력서 미리보기 인쇄 규칙
+ * 브라우저 인쇄(Cmd+P)나 "PDF로 저장" 시 본문이 길어지면 자연스럽게 다음 페이지로
+ * 분기되게 한다. 1페이지에 강제로 fit 하지 않는다.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  /* /resume 페이지에서 인쇄 시 보이지 말아야 할 보조 UI (헤더 버튼·편집 패널 등). */
+  [data-no-print="true"] {
+    display: none !important;
+  }
+  /* 이력서 본문 컨테이너: 그림자·테두리·max-width 제거, 풀 너비 사용 */
+  .print-resume {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  /* 섹션·entry 의 페이지 분기 보호 — 한 항목이 페이지 경계에서 잘리지 않도록 */
+  .print-resume [data-print-section] {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+  .print-resume [data-print-title] {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+  .print-resume [data-print-entry] {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+  /* 미리보기 전용 인터랙션 시각 효과는 인쇄 시 제거 */
+  .print-resume * {
+    cursor: default !important;
+    box-shadow: none !important;
+  }
+  .print-resume [data-print-helper] {
+    display: none !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────── */
+/* 웹슬라이드 — 전체화면 모드 (RendererShell.toggleFullscreen)              */
+/* 사이트 톤(라이트 그린 베이스)에 맞춘 깔끔한 배경, 헤더·썸네일 모두 숨김  */
+/* (← → 키로 네비, Esc 로 종료)                                            */
+/* ──────────────────────────────────────────────────────────────────────── */
+
+.portfolio-renderer-shell:fullscreen {
+  background-color: #f5f8f1 !important;
+  background-image: linear-gradient(135deg, #f8faf6 0%, #eef5e8 100%) !important;
+}
+.portfolio-renderer-shell:fullscreen > div {
+  max-width: 100vw !important;
+  padding: 0 !important;
+}
+/* 헤더 / 썸네일 완전 숨김 — 명시적 selector (위치 의존 X) */
+.portfolio-renderer-shell:fullscreen header {
+  display: none !important;
+}
+.portfolio-renderer-shell:fullscreen .portfolio-renderer-thumbnails {
+  display: none !important;
+}
+/* 슬라이드 캔버스 영역이 viewport 전체 활용 + 슬라이드를 중앙에 배치 */
+.portfolio-renderer-shell:fullscreen .portfolio-renderer-canvas {
+  padding: 0 !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  width: 100vw !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+/* 슬라이드 컨테이너 — 1120×630 base 크기로 고정 + transform: scale() 로 시각 확대.
+   내부 폰트/패딩/레이아웃이 비례 확대돼서 빈 여백 없이 진짜 16:9 PPT 처럼 보임.
+   --fs-scale 은 RendererShell 의 useEffect 가 viewport 변화에 맞춰 set. */
+.portfolio-renderer-shell:fullscreen .portfolio-renderer-canvas > * {
+  width: 1120px !important;
+  max-width: 1120px !important;
+  min-width: 1120px !important;
+  flex: 0 0 auto !important;
+  transform: scale(var(--fs-scale, 1)) !important;
+  transform-origin: center center !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────── */
+/* 웹슬라이드 — PDF 출력 모드                                              */
+/* 슬라이드(1120×630)와 페이지(297×167mm ≈ 1122×631px @96dpi)가 거의 동일  */
+/* 하므로 추가 스케일 없이 그대로 들어맞음. 각 슬라이드 = PDF 한 페이지.    */
+/* ──────────────────────────────────────────────────────────────────────── */
+
+/* ──────────────────────────────────────────────────────────────────────── */
+/* 라이브 미리보기 (관리 페이지) — 실제 렌더러를 1120×630 으로 고정 후       */
+/* 부모가 transform: scale 로 축소. 내부 min-h-screen 등 제거.              */
+/* ──────────────────────────────────────────────────────────────────────── */
+
+.portfolio-mini-preview .portfolio-renderer-shell {
+  min-height: 0 !important;
+  width: 1120px !important;
+  height: 630px !important;
+  background: transparent !important;
+}
+.portfolio-mini-preview .portfolio-renderer-shell > div {
+  min-height: 0 !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  width: 1120px !important;
+  height: 630px !important;
+}
+.portfolio-mini-preview header,
+.portfolio-mini-preview .portfolio-renderer-thumbnails {
+  display: none !important;
+}
+.portfolio-mini-preview .portfolio-renderer-canvas {
+  padding: 0 !important;
+  width: 1120px !important;
+  height: 630px !important;
+  max-height: 630px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.portfolio-mini-preview .portfolio-renderer-canvas > * {
+  width: 1120px !important;
+  max-width: 1120px !important;
+  min-width: 1120px !important;
+  flex: 0 0 auto !important;
+}
+
+/* pdf-host 는 평소엔 화면에 안 보이도록 숨김 (인쇄 시 portal 된 print-deck 만 보임) */
+@media screen {
+  .portfolio-renderer-pdf-host {
+    position: fixed !important;
+    top: -99999px !important;
+    left: -99999px !important;
+    width: 1px !important;
+    height: 1px !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+  }
+  /* print-deck 도 평소엔 숨김 — body 직계로 portal 되어 있음 */
+  body > .portfolio-renderer-print-deck {
+    display: none !important;
+  }
+}
+
+@page {
+  size: 297mm 167mm; /* 16:9 — A4 가로 폭에 맞춰 자른 형태 */
+  margin: 0;
+}
+
+@media print {
+  /* 인쇄 시 — html/body 의 sizing 제한 제거 */
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* body 직계 자식 중 print-deck 만 보임. 다른 건 display:none 으로 layout 공간 완전히 제거.
+     visibility:hidden 만 쓰면 공간이 남아서 빈 페이지가 잔뜩 생김. */
+  body > *:not(.portfolio-renderer-print-deck) {
+    display: none !important;
+  }
+  body > .portfolio-renderer-print-deck {
+    display: block !important;
+    position: static !important;
+    width: 297mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+  }
+
+  /* 각 슬라이드 = PDF 한 페이지. block flow + page-break 둘 다 지정 (브라우저별) */
+  .portfolio-renderer-print-page {
+    display: block !important;
+    width: 297mm !important;
+    height: 167mm !important;
+    max-height: 167mm !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    break-inside: avoid !important;
+    position: relative !important;
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .portfolio-renderer-print-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  /* 각 슬라이드 안 renderer-shell — chrome 제거 + 페이지 크기 강제 */
+  .portfolio-renderer-print-page .portfolio-renderer-shell {
+    min-height: 0 !important;
+    width: 297mm !important;
+    height: 167mm !important;
+    background: white !important;
+    background-image: none !important;
+  }
+  .portfolio-renderer-print-page .portfolio-renderer-shell > div {
+    min-height: 0 !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    width: 297mm !important;
+    height: 167mm !important;
+  }
+  /* 헤더 / 썸네일은 hideHeader/hideThumbnails props 로도 빠지지만 안전망 */
+  .portfolio-renderer-print-page header,
+  .portfolio-renderer-print-page .portfolio-renderer-thumbnails {
+    display: none !important;
+  }
+  /* 슬라이드 캔버스 = 페이지 전체 */
+  .portfolio-renderer-print-page .portfolio-renderer-canvas {
+    padding: 0 !important;
+    width: 297mm !important;
+    height: 167mm !important;
+    max-height: 167mm !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+  /* 슬라이드 컨테이너 — 1120×630 디자인 그대로. 페이지 크기와 거의 일치 */
+  .portfolio-renderer-print-page .portfolio-renderer-canvas > * {
+    width: 1120px !important;
+    max-width: 1120px !important;
+    min-width: 1120px !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+/* "전체화면 종료" 떠 있는 작은 버튼 — 마우스 hover 시 우상단에 살짝 보임 */
+.portfolio-renderer-shell:fullscreen::after {
+  content: "Esc 로 종료";
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(216, 228, 208, 0.8);
+  font-size: 11px;
+  font-weight: 600;
+  color: #6f7d66;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+.portfolio-renderer-shell:fullscreen:hover::after {
+  opacity: 1;
+}
