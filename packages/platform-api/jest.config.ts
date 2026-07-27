@@ -12,6 +12,8 @@ const config: Config = {
   testEnvironment: 'node',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    '^@aws-debut/data-contracts$': '<rootDir>/../data-contracts/src/index.ts',
+    '(.*)\\.js$': '$1',
   },
 };
 
