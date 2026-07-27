@@ -13,6 +13,7 @@ import { NotificationModule } from './notification/notification.module';
 import { AiJobModule } from './ai-job/ai-job.module';
 import { InterviewModule } from './interview/interview.module';
 import { ContentCatalogModule } from './content-catalog/content-catalog.module';
+import { WorkspaceModule } from './workspace/workspace.module';
 import { HealthModule } from './health/health.module';
 
 @Module({
@@ -34,6 +35,7 @@ import { HealthModule } from './health/health.module';
     AiJobModule,
     InterviewModule,
     ContentCatalogModule,
+    WorkspaceModule,
     HealthModule,
   ],
 })
