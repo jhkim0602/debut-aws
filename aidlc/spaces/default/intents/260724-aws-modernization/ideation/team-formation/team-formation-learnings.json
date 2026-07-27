@@ -1,0 +1,53 @@
+{
+  "stage_slug": "team-formation",
+  "selections": [
+    {
+      "candidate_id": "c3",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Way of Working",
+      "text": "확정된 현재 인력만 capacity에 반영하고, 후발 인력은 실제 합류·skill check·onboarding과 첫 pair Bolt를 통과한 뒤 재계획한다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c6",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Way of Working",
+      "text": "capacity는 nominal 시간의 70%만 계획하며, 현재 1인당 60h/42h 집중 모델은 격주 재승인하고 품질·피로 신호가 나타나면 40h/28h로 낮춘다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c15",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Way of Working",
+      "text": "하나의 stream-aligned team으로 운영하고 고위험 설계·POC·복구·onboarding만 pair/mob으로 수행하며, 나머지는 solo와 인간 교차 리뷰로 진행한다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c2",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Mandated",
+      "text": "필요한 Codex 하위 에이전트는 gpt-5.6-sol, reasoning high로 실행하고 현재 AI-DLC 단계·규칙·산출물 계약을 준수하며 인간의 책임과 최종 승인을 대체하지 않는다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c19",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Testing Posture",
+      "text": "동일 팀 또는 동일 AI 컨텍스트의 self-review를 독립 리뷰로 기록하지 않으며, 인간 교차 리뷰·별도 Codex reviewer 컨텍스트·자동 검증의 실제 검토 형태를 정확히 표기한다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c14",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Corrections",
+      "text": "서로 관련된 결정은 권장 기본값을 포함한 하나의 묶음으로 질문하고, 이미 확인된 사실을 반복해서 묻지 않는다.",
+      "source": "orchestrator"
+    }
+  ]
+}

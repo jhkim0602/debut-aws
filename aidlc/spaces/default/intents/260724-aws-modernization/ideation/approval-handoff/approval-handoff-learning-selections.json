@@ -1,0 +1,21 @@
+{
+  "stage_slug": "approval-handoff",
+  "selections": [
+    {
+      "candidate_id": "c5",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Deployment",
+      "text": "Reverse Engineering은 코드와 GitHub로 즉시 시작하고, AWS·외부 공급자·DNS 권한은 관련 POC·Infrastructure·Deployment gate 전에 확인하여 미확보 의존성을 해당 시점 blocker로 처리한다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c6",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Way of Working",
+      "text": "비정기 인간 멘토는 일정의 하드 의존성으로 두지 않되 AWS 목표 아키텍처, 인증·데이터 rollback, 보안 위협 모델, 배포·복구의 고위험 검토 창을 관련 gate 전에 요청한다.",
+      "source": "orchestrator"
+    }
+  ]
+}

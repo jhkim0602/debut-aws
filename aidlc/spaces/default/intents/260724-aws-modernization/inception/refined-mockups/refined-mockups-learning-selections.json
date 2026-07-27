@@ -1,0 +1,21 @@
+{
+  "stage_slug": "refined-mockups",
+  "selections": [
+    {
+      "candidate_id": "c3",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Decided",
+      "text": "다크 테마는 사용자 승인으로 폐기하되, 소비자 추적·빌드·시각 회귀·접근성·롤백 검증을 통과한 뒤 관련 런타임·토큰·스타일·의존성을 제거한다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c4",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Testing Posture",
+      "text": "반응형 기준에서 390×844 대표 캡처만 제외하고 모바일·below-md 보호는 유지하며, 639/640·767/768·1023/1024·1279/1280 경계에서 레이아웃·동작·포커스 유실을 검증한다.",
+      "source": "orchestrator"
+    }
+  ]
+}

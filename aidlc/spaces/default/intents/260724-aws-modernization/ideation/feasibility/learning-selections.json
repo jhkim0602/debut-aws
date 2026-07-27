@@ -1,0 +1,37 @@
+{
+  "stage_slug": "feasibility",
+  "selections": [
+    {
+      "candidate_id": "c2",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Decided",
+      "text": "생략된 Market Research의 build-vs-buy 및 기술 대안 비교는 Feasibility에서 수행하고, 제품 시장 조사는 이 현대화 인텐트의 범위에서 제외한다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c3",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Decided",
+      "text": "EKS는 현재 프로젝트의 범위와 난이도에 맞지 않아 제외하며, 이 인텐트의 후속 설계 단계에서 다시 선택지로 질문하지 않는다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c7",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Decided",
+      "text": "코드, 아키텍처, CI/CD, AWS 및 운영을 포함한 전체 프로그램의 4-8주 완료 목표를 일정상 고위험으로 관리하되, 기능 보존과 품질 게이트를 축소하지 않는다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c8",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Decided",
+      "text": "현재 개발, 검증 및 마이그레이션에는 합성 데이터를 사용한다. 실제 사용자 개인정보, 면접 음성 또는 녹취 데이터를 도입하기 전에는 동의, 보관, 삭제, 암호화 및 접근통제를 검토하는 별도 개인정보 보호 게이트를 통과해야 한다.",
+      "source": "orchestrator"
+    }
+  ]
+}

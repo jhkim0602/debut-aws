@@ -1,0 +1,13 @@
+{
+  "stage_slug": "reverse-engineering",
+  "selections": [
+    {
+      "candidate_id": "c3",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Corrections",
+      "text": "현행 코드는 품질·정확성의 정답으로 간주하지 않는다. UI/UX와 의도된 기능은 보존하되 명백한 결함, 미완성·불안전 구현, 죽은 레거시는 기준선으로 미화하지 않고 유지/리팩터링/교체/제거 후보로 분류해 검증 후 개선한다.",
+      "source": "orchestrator"
+    }
+  ]
+}

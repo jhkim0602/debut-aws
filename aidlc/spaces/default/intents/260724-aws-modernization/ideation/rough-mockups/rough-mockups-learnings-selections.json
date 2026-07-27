@@ -1,0 +1,29 @@
+{
+  "stage_slug": "rough-mockups",
+  "selections": [
+    {
+      "candidate_id": "c2",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Testing Posture",
+      "text": "UI 동등성 기준을 만들 때 라우트 집계나 wildcard로 끝내지 말고 각 source route를 가치 흐름, 화면 계약, 셸, 진입·딥링크, 상태, 판정에 1:1로 연결하고 실제 page 목록과 집합 차이 0을 검증한다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c3",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Testing Posture",
+      "text": "현행 UI·흐름 산출물의 세부 동작은 OBSERVED, UNVERIFIED, ACCESSIBILITY TARGET, CHANGE-APPROVAL REQUIRED로 구분하여 미검증 동작을 기존 보장처럼 고정하지 않는다.",
+      "source": "orchestrator"
+    },
+    {
+      "candidate_id": "c5",
+      "type": "learning",
+      "scope": "project",
+      "heading": "Testing Posture",
+      "text": "데스크톱 기준을 우선 상세화하더라도 실제 CSS breakpoint를 Reverse Engineering에서 조사하고 제품 코드 변경 전에 모바일·태블릿 기준을 추가 승인한다.",
+      "source": "orchestrator"
+    }
+  ]
+}

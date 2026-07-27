@@ -58,3 +58,12 @@ assets/
 
 # Python 패키징 메타데이터 (빌드 시 재생성)
 *.egg-info/
+
+# AI-DLC v2 local cursors and runtime state
+aidlc/active-space
+aidlc/spaces/*/intents/active-intent
+aidlc/.aidlc-clone-id
+aidlc/.aidlc-sessions/
+aidlc/spaces/*/intents/*/runtime-graph.json
+aidlc/spaces/*/intents/*/.aidlc-*
+.ast-graph/
