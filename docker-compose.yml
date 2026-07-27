@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: debut
+      POSTGRES_PASSWORD: debut_local
+      POSTGRES_DB: debut
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U debut"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  platform-api:
+    build:
+      context: ./packages/platform-api
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://debut:debut_local@postgres:5432/debut
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
+      COGNITO_REGION: ${AWS_REGION:-ap-northeast-2}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      NODE_ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web-shell:
+    build:
+      context: ./packages/web-shell
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://platform-api:3001
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
+      COGNITO_CLIENT_SECRET: ${COGNITO_CLIENT_SECRET}
+      COGNITO_ISSUER: ${COGNITO_ISSUER}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-dev-secret-change-me}
+      NEXTAUTH_URL: http://localhost:3000
+    depends_on:
+      - platform-api
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.100.0
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+
+volumes:
+  pgdata:

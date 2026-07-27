@@ -64,12 +64,12 @@
 - [x] user-stories — EXECUTE
 - [x] refined-mockups — EXECUTE
 - [x] application-design — EXECUTE
-- [?] units-generation — EXECUTE
-- [ ] delivery-planning — EXECUTE
+- [x] units-generation — EXECUTE
+- [x] delivery-planning — EXECUTE
 
 ### CONSTRUCTION PHASE
-Per unit: [TBD]
-- [ ] functional-design — EXECUTE
+Per unit: Bolt 01 (Walking Skeleton)
+- [-] functional-design — EXECUTE
 - [ ] nfr-requirements — EXECUTE
 - [ ] nfr-design — EXECUTE
 - [ ] infrastructure-design — EXECUTE
@@ -87,13 +87,15 @@ Per unit: [TBD]
 - [ ] feedback-optimization — EXECUTE
 
 ## Current Status
-- **Lifecycle Phase**: INCEPTION
-- **Current Stage**: units-generation
-- **Next Stage**: delivery-planning
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Stage**: code-generation (Bolt 01 - Walking Skeleton)
+- **Next Stage**: build-and-test
 - **Status**: Running
-- **Last Updated**: 2026-07-27T07:25:36Z
+- **Last Updated**: 2026-07-27T10:00:00Z
 
 ## Session Resume Point
-- **Last Completed Stage**: application-design
-- **Next Action**: Execute Units Generation
+- **Last Completed Stage**: delivery-planning
+- **Next Action**: Walking Skeleton code generation (auth + profile vertical slice)
 - **Pending Artifacts**: none
+- **Active Bolt**: 01 (Walking Skeleton)
+- **Bolt Branch**: bolt/01/walking-skeleton

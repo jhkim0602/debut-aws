@@ -1,0 +1,5 @@
+packages:
+  - "data-contracts"
+  - "platform-api"
+  - "web-shell"
+  - "infra"

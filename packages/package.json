@@ -1,0 +1,16 @@
+{
+  "name": "aws-debut-monorepo",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev:api": "pnpm --filter @aws-debut/platform-api start:dev",
+    "dev:web": "pnpm --filter @aws-debut/web-shell dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "db:migrate": "pnpm --filter @aws-debut/data-contracts migrate",
+    "db:generate": "pnpm --filter @aws-debut/data-contracts generate",
+    "infra:synth": "pnpm --filter @aws-debut/infra synth",
+    "infra:deploy": "pnpm --filter @aws-debut/infra deploy"
+  }
+}
