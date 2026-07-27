@@ -1,0 +1,48 @@
+import {
+  Controller, Get, Post, Patch, Delete,
+  Param, Body, UseGuards,
+} from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/auth.guard';
+import { Principal } from '../auth/principal.decorator';
+import { Principal as PrincipalType } from '../auth/jwt.strategy';
+import { IdentityService } from '../identity/identity.service';
+import { ResumeService } from './resume.service';
+
+@Controller('resumes')
+@UseGuards(JwtAuthGuard)
+export class ResumeController {
+  constructor(
+    private readonly resumeService: ResumeService,
+    private readonly identityService: IdentityService,
+  ) {}
+
+  @Get()
+  async list(@Principal() principal: PrincipalType) {
+    const user = await this.identityService.resolveOrCreate(principal);
+    return this.resumeService.listByUser(user.id);
+  }
+
+  @Get(':id')
+  async findOne(@Principal() principal: PrincipalType, @Param('id') id: string) {
+    const user = await this.identityService.resolveOrCreate(principal);
+    return this.resumeService.findById(id, user.id);
+  }
+
+  @Post()
+  async create(@Principal() principal: PrincipalType, @Body('title') title: string) {
+    const user = await this.identityService.resolveOrCreate(principal);
+    return this.resumeService.create(user.id, title);
+  }
+
+  @Patch(':id/activate')
+  async setActive(@Principal() principal: PrincipalType, @Param('id') id: string) {
+    const user = await this.identityService.resolveOrCreate(principal);
+    return this.resumeService.setActive(id, user.id);
+  }
+
+  @Delete(':id')
+  async delete(@Principal() principal: PrincipalType, @Param('id') id: string) {
+    const user = await this.identityService.resolveOrCreate(principal);
+    return this.resumeService.delete(id, user.id);
+  }
+}
