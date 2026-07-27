@@ -2,4 +2,5 @@ packages:
   - "data-contracts"
   - "platform-api"
   - "web-shell"
+  - "workspace-server"
   - "infra"
