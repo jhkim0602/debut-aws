@@ -11,6 +11,8 @@ import { JobApplicationModule } from './job-application/job-application.module';
 import { CommunityModule } from './community/community.module';
 import { NotificationModule } from './notification/notification.module';
 import { AiJobModule } from './ai-job/ai-job.module';
+import { InterviewModule } from './interview/interview.module';
+import { ContentCatalogModule } from './content-catalog/content-catalog.module';
 import { HealthModule } from './health/health.module';
 
 @Module({
@@ -30,6 +32,8 @@ import { HealthModule } from './health/health.module';
     CommunityModule,
     NotificationModule,
     AiJobModule,
+    InterviewModule,
+    ContentCatalogModule,
     HealthModule,
   ],
 })
