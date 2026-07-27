@@ -25,7 +25,7 @@ export class WorkspaceController {
   @Post()
   async create(
     @Principal() principal: PrincipalType,
-    @Body() body: { name: string; type?: string },
+    @Body() body: { name: string; type?: 'personal' | 'team' },
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
     return this.workspaceService.create(user.id, body.name, body.type);
@@ -51,7 +51,7 @@ export class WorkspaceController {
   async addMember(
     @Principal() principal: PrincipalType,
     @Param('id') workspaceId: string,
-    @Body() body: { userId: string; role?: string },
+    @Body() body: { userId: string; role?: 'owner' | 'editor' | 'viewer' },
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
     return this.workspaceService.addMember(workspaceId, user.id, body.userId, body.role);

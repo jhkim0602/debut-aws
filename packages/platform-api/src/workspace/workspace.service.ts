@@ -22,7 +22,7 @@ export class WorkspaceService {
       .where(eq(workspaces.id, workspaceIds[0]));
   }
 
-  async create(ownerId: string, name: string, type: string = 'personal') {
+  async create(ownerId: string, name: string, type: 'personal' | 'team' = 'personal') {
     const [workspace] = await this.db
       .insert(workspaces)
       .values({ ownerId, name, type })
@@ -30,7 +30,7 @@ export class WorkspaceService {
 
     await this.db
       .insert(workspaceMembers)
-      .values({ workspaceId: workspace.id, userId: ownerId, role: 'owner' });
+      .values({ workspaceId: workspace.id, userId: ownerId, role: 'owner' as const });
 
     return workspace;
   }
@@ -55,7 +55,7 @@ export class WorkspaceService {
     return doc;
   }
 
-  async addMember(workspaceId: string, requesterId: string, newUserId: string, role: string = 'editor') {
+  async addMember(workspaceId: string, requesterId: string, newUserId: string, role: 'owner' | 'editor' | 'viewer' = 'editor') {
     await this.assertOwner(workspaceId, requesterId);
 
     const [member] = await this.db

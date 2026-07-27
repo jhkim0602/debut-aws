@@ -25,7 +25,7 @@ export class InterviewController {
   @Post()
   async create(
     @Principal() principal: PrincipalType,
-    @Body() body: { type: string; config: Record<string, unknown> },
+    @Body() body: { type: 'behavioral' | 'technical' | 'portfolio'; config: Record<string, unknown> },
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
     return this.interviewService.createSession(user.id, body.type, body.config);

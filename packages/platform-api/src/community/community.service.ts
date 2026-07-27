@@ -44,7 +44,7 @@ export class CommunityService {
       .limit(limit);
   }
 
-  async createPost(communityId: string, authorId: string, data: { title: string; content: string; type?: string }) {
+  async createPost(communityId: string, authorId: string, data: { title: string; content: string; type?: 'discussion' | 'question' | 'announcement' | 'resource' }) {
     const [post] = await this.db
       .insert(communityPosts)
       .values({ communityId, authorId, ...data })

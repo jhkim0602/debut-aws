@@ -28,12 +28,12 @@ export class ProfileService {
 
     const [newUser] = await this.db
       .insert(users)
-      .values({ cognitoSub: principal.sub, email: principal.email })
+      .values({ cognitoSub: principal.sub, email: principal.email, displayName: principal.email.split('@')[0] })
       .returning();
 
     const [newProfile] = await this.db
       .insert(userProfiles)
-      .values({ userId: newUser.id, displayName: principal.email.split('@')[0] })
+      .values({ userId: newUser.id })
       .returning();
 
     return { user: newUser, profile: newProfile };

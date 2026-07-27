@@ -108,7 +108,7 @@ export class WalkingSkeletonStack extends cdk.Stack {
       pathPatterns: ["/api/*"],
     });
 
-    const webShell = new FargateService(this, "WebShell", {
+    new FargateService(this, "WebShell", {
       cluster,
       serviceName: "web-shell",
       containerPort: 3000,

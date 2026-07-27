@@ -9,10 +9,12 @@
     "target": "ES2022",
     "sourceMap": true,
     "outDir": "./dist",
-    "rootDir": "./src",
     "baseUrl": "./",
     "incremental": true,
     "skipLibCheck": true,
+    "paths": {
+      "@aws-debut/data-contracts": ["../data-contracts/src/index.ts"]
+    },
     "strict": true,
     "noImplicitAny": true,
     "strictBindCallApply": true,

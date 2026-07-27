@@ -25,7 +25,7 @@ export class JobApplicationController {
   @Post()
   async createPosting(
     @Principal() principal: PrincipalType,
-    @Body() body: { company: string; position: string; url?: string; deadline?: string },
+    @Body() body: { company: string; position: string; url: string; deadline?: string },
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
     return this.jobService.createPosting(user.id, body);
@@ -35,7 +35,7 @@ export class JobApplicationController {
   async updateStatus(
     @Principal() principal: PrincipalType,
     @Param('id') id: string,
-    @Body('status') status: string,
+    @Body('status') status: 'bookmarked' | 'applying' | 'applied' | 'interview' | 'offered' | 'rejected' | 'accepted',
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
     return this.jobService.updateStatus(id, user.id, status);

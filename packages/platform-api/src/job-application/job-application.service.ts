@@ -18,7 +18,7 @@ export class JobApplicationService {
   async createPosting(userId: string, data: {
     company: string;
     position: string;
-    url?: string;
+    url: string;
     deadline?: string;
   }) {
     const [posting] = await this.db
@@ -29,7 +29,7 @@ export class JobApplicationService {
     return posting;
   }
 
-  async updateStatus(id: string, userId: string, status: string) {
+  async updateStatus(id: string, userId: string, status: 'bookmarked' | 'applying' | 'applied' | 'interview' | 'offered' | 'rejected' | 'accepted') {
     const [updated] = await this.db
       .update(jobPostings)
       .set({ status, updatedAt: new Date() })

@@ -68,7 +68,7 @@ export class ResumeService {
     return updated;
   }
 
-  async addSection(documentId: string, type: string, order: number, content: Record<string, unknown>) {
+  async addSection(documentId: string, type: 'summary' | 'experience' | 'education' | 'skills' | 'certifications' | 'custom', order: number, content: Record<string, unknown>) {
     const [section] = await this.db
       .insert(resumeSections)
       .values({ documentId, type, order, content })

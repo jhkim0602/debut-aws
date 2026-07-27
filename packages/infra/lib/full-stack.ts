@@ -227,7 +227,7 @@ export class FullStack extends cdk.Stack {
       }),
     });
 
-    const aiWorker = new ecs.FargateService(this, "AiWorkerService", {
+    new ecs.FargateService(this, "AiWorkerService", {
       cluster,
       taskDefinition: aiWorkerTaskDef,
       desiredCount: 1,

@@ -6,7 +6,7 @@ import { JwtAuthGuard } from '../auth/auth.guard';
 import { Principal } from '../auth/principal.decorator';
 import { Principal as PrincipalType } from '../auth/jwt.strategy';
 import { IdentityService } from '../identity/identity.service';
-import { AiJobService } from './ai-job.service';
+import { AiJobService, CreateJobInput } from './ai-job.service';
 
 @Controller('ai-jobs')
 @UseGuards(JwtAuthGuard)
@@ -19,10 +19,10 @@ export class AiJobController {
   @Post()
   async create(
     @Principal() principal: PrincipalType,
-    @Body() body: { type: string; input: Record<string, unknown> },
+    @Body() body: { type: CreateJobInput['type']; input: Record<string, unknown> },
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.aiJobService.create({ userId: user.id, ...body });
+    return this.aiJobService.create({ userId: user.id, type: body.type, input: body.input });
   }
 
   @Get()

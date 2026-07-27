@@ -15,7 +15,7 @@ export class InterviewService {
       .orderBy(desc(interviewSessions.createdAt));
   }
 
-  async createSession(userId: string, type: string, config: Record<string, unknown>) {
+  async createSession(userId: string, type: 'behavioral' | 'technical' | 'portfolio', config: Record<string, unknown>) {
     const [session] = await this.db
       .insert(interviewSessions)
       .values({ userId, type, config })

@@ -95,7 +95,7 @@ export class PortfolioService {
     return updated;
   }
 
-  async addSection(portfolioId: string, type: string, order: number, content: Record<string, unknown>) {
+  async addSection(portfolioId: string, type: 'intro' | 'project' | 'experience' | 'skills' | 'contact', order: number, content: Record<string, unknown>) {
     const [section] = await this.db
       .insert(portfolioSections)
       .values({ portfolioId, type, order, content })

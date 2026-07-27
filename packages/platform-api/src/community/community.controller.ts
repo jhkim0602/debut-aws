@@ -45,7 +45,7 @@ export class CommunityController {
   async createPost(
     @Principal() principal: PrincipalType,
     @Param('id') communityId: string,
-    @Body() body: { title: string; content: string; type?: string },
+    @Body() body: { title: string; content: string; type?: 'discussion' | 'question' | 'announcement' | 'resource' },
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
     return this.communityService.createPost(communityId, user.id, body);

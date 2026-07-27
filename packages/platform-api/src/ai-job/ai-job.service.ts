@@ -5,7 +5,7 @@ import { aiJobs } from '@aws-debut/data-contracts';
 
 export interface CreateJobInput {
   userId: string;
-  type: string;
+  type: 'resume_tailor' | 'cover_letter_generate' | 'interview_feedback' | 'portfolio_generate';
   input: Record<string, unknown>;
 }
 
