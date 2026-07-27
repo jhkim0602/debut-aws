@@ -18,7 +18,7 @@ export function ProfileCard({ profile }: ProfileCardProps) {
           />
         ) : (
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-600">
-            {profile.name.charAt(0).toUpperCase()}
+            {(profile.name || "?").charAt(0).toUpperCase()}
           </div>
         )}
         <div>

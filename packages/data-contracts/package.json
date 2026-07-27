@@ -1,11 +1,17 @@
 {
   "name": "@aws-debut/data-contracts",
   "version": "0.1.0",
-  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
   },
   "scripts": {
+    "build": "tsc -p tsconfig.cjs.json",
     "generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate"
   },

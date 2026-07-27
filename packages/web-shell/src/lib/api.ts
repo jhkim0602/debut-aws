@@ -140,7 +140,14 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 
 // Profile
 export async function getProfile(): Promise<Profile> {
-  return apiFetch<Profile>("/profile");
+  const data = await apiFetch<{ user: Record<string, unknown>; profile: Record<string, unknown> }>("/profile");
+  return {
+    id: data.user.id as string,
+    name: (data.user.displayName as string) || (data.user.email as string) || "",
+    email: data.user.email as string,
+    bio: (data.profile?.bio as string) || "",
+    avatar: (data.user.avatarUrl as string) || "",
+  };
 }
 
 export async function updateProfile(data: Partial<Profile>): Promise<Profile> {
