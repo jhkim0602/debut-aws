@@ -1,0 +1,31 @@
+# Development overrides - auto-applied by `docker compose up`
+# Mounts source code for hot-reload in platform-api and web-shell
+
+services:
+  platform-api:
+    build:
+      context: ./packages/platform-api
+      dockerfile: Dockerfile
+      target: development
+    command: npm run start:dev
+    volumes:
+      - ./packages/platform-api/src:/app/src
+      - ./packages/platform-api/test:/app/test
+    environment:
+      NODE_ENV: development
+      DEV_AUTH_BYPASS: "true"
+
+  web-shell:
+    build:
+      context: ./packages/web-shell
+      dockerfile: Dockerfile
+      target: development
+    command: npm run dev
+    volumes:
+      - ./packages/web-shell/src:/app/src
+      - ./packages/web-shell/next.config.ts:/app/next.config.ts
+      - ./packages/web-shell/tailwind.config.ts:/app/tailwind.config.ts
+      - ./packages/web-shell/postcss.config.mjs:/app/postcss.config.mjs
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"

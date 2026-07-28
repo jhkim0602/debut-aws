@@ -5,6 +5,16 @@ WORKDIR /app
 COPY package.json ./
 RUN npm install --frozen-lockfile || npm install
 
+# Development stage - used by docker-compose.override.yml
+FROM base AS development
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+EXPOSE 3000
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+CMD ["npm", "run", "dev"]
+
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
