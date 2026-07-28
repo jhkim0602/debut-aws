@@ -1,0 +1,228 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ObservabilityConstruct > snapshot matches 1`] = `
+{
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "LogGroupplatformapiCFA99B42": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "LogGroupName": "/aws-debut/test/platform-api",
+        "RetentionInDays": 731,
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "LogGroupwebshell84DEE841": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "LogGroupName": "/aws-debut/test/web-shell",
+        "RetentionInDays": 731,
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "ObservabilityAlarmTopicF724909D": {
+      "Properties": {
+        "DisplayName": "AWS Debut Alarms",
+        "TopicName": "aws-debut-test-alarms",
+      },
+      "Type": "AWS::SNS::Topic",
+    },
+    "ObservabilityClusterCpuAlarmA4DFC1AB": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "ObservabilityCriticalTopicAA567A85",
+          },
+        ],
+        "AlarmDescription": "Cluster CPU utilization high",
+        "AlarmName": "aws-debut-test-cluster-cpu",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "Dimensions": [
+          {
+            "Name": "ClusterName",
+            "Value": "aws-debut-test",
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "MetricName": "CPUUtilization",
+        "Namespace": "AWS/ECS",
+        "Period": 300,
+        "Statistic": "Average",
+        "Threshold": 80,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "ObservabilityClusterMemoryAlarm6A131EB3": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "ObservabilityCriticalTopicAA567A85",
+          },
+        ],
+        "AlarmDescription": "Cluster memory utilization high",
+        "AlarmName": "aws-debut-test-cluster-memory",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "Dimensions": [
+          {
+            "Name": "ClusterName",
+            "Value": "aws-debut-test",
+          },
+        ],
+        "EvaluationPeriods": 3,
+        "MetricName": "MemoryUtilization",
+        "Namespace": "AWS/ECS",
+        "Period": 300,
+        "Statistic": "Average",
+        "Threshold": 85,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "ObservabilityCriticalTopicAA567A85": {
+      "Properties": {
+        "DisplayName": "AWS Debut Critical Alarms (PagerDuty)",
+        "TopicName": "aws-debut-test-critical",
+      },
+      "Type": "AWS::SNS::Topic",
+    },
+    "ObservabilityDashboard9A1D08B3": {
+      "Properties": {
+        "DashboardBody": {
+          "Fn::Join": [
+            "",
+            [
+              "{"widgets":[{"type":"text","width":24,"height":1,"x":0,"y":0,"properties":{"markdown":"# AWS Debut — test"}},{"type":"metric","width":12,"height":6,"x":0,"y":1,"properties":{"view":"timeSeries","title":"ECS CPU Utilization","region":"",
+              {
+                "Ref": "AWS::Region",
+              },
+              "","metrics":[["AWS/ECS","CPUUtilization","ClusterName","aws-debut-test","ServiceName","aws-debut-web-shell",{"period":60}],["AWS/ECS","CPUUtilization","ClusterName","aws-debut-test","ServiceName","aws-debut-platform-api",{"period":60}]],"yAxis":{}}},{"type":"metric","width":12,"height":6,"x":12,"y":1,"properties":{"view":"timeSeries","title":"ECS Memory Utilization","region":"",
+              {
+                "Ref": "AWS::Region",
+              },
+              "","metrics":[["AWS/ECS","MemoryUtilization","ClusterName","aws-debut-test","ServiceName","aws-debut-web-shell",{"period":60}],["AWS/ECS","MemoryUtilization","ClusterName","aws-debut-test","ServiceName","aws-debut-platform-api",{"period":60}]],"yAxis":{}}},{"type":"metric","width":8,"height":6,"x":0,"y":7,"properties":{"view":"timeSeries","title":"ALB Request Count","region":"",
+              {
+                "Ref": "AWS::Region",
+              },
+              "","metrics":[["AWS/ApplicationELB","RequestCount",{"period":60,"stat":"Sum"}]],"yAxis":{}}},{"type":"metric","width":8,"height":6,"x":8,"y":7,"properties":{"view":"timeSeries","title":"ALB 5xx Errors","region":"",
+              {
+                "Ref": "AWS::Region",
+              },
+              "","metrics":[["AWS/ApplicationELB","HTTPCode_Target_5XX_Count",{"period":60,"stat":"Sum"}]],"yAxis":{}}},{"type":"metric","width":8,"height":6,"x":16,"y":7,"properties":{"view":"timeSeries","title":"ALB Latency (p99)","region":"",
+              {
+                "Ref": "AWS::Region",
+              },
+              "","metrics":[["AWS/ApplicationELB","TargetResponseTime",{"period":60,"stat":"p99"}]],"yAxis":{}}}]}",
+            ],
+          ],
+        },
+        "DashboardName": "aws-debut-test",
+      },
+      "Type": "AWS::CloudWatch::Dashboard",
+    },
+    "ObservabilityPlatformApiErrorAlarm55448C15": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "ObservabilityAlarmTopicF724909D",
+          },
+        ],
+        "AlarmDescription": "High error rate for platform-api",
+        "AlarmName": "aws-debut-test-platform-api-errors",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "EvaluationPeriods": 2,
+        "MetricName": "platform-api/ErrorCount",
+        "Namespace": "AwsDebut",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 10,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "ObservabilityPlatformApiErrorFilterEA9CD8B2": {
+      "Properties": {
+        "FilterPattern": "?"ERROR" ?"error" ?"Error"",
+        "LogGroupName": "/aws-debut/test/platform-api",
+        "MetricTransformations": [
+          {
+            "DefaultValue": 0,
+            "MetricName": "platform-api/ErrorCount",
+            "MetricNamespace": "AwsDebut",
+            "MetricValue": "1",
+          },
+        ],
+      },
+      "Type": "AWS::Logs::MetricFilter",
+    },
+    "ObservabilityWebShellErrorAlarmED849503": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "ObservabilityAlarmTopicF724909D",
+          },
+        ],
+        "AlarmDescription": "High error rate for web-shell",
+        "AlarmName": "aws-debut-test-web-shell-errors",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "EvaluationPeriods": 2,
+        "MetricName": "web-shell/ErrorCount",
+        "Namespace": "AwsDebut",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 10,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "ObservabilityWebShellErrorFilterD727937D": {
+      "Properties": {
+        "FilterPattern": "?"ERROR" ?"error" ?"Error"",
+        "LogGroupName": "/aws-debut/test/web-shell",
+        "MetricTransformations": [
+          {
+            "DefaultValue": 0,
+            "MetricName": "web-shell/ErrorCount",
+            "MetricNamespace": "AwsDebut",
+            "MetricValue": "1",
+          },
+        ],
+      },
+      "Type": "AWS::Logs::MetricFilter",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

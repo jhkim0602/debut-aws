@@ -2,13 +2,16 @@
   "app": "npx ts-node --prefer-ts-exts bin/app.ts",
   "watch": {
     "include": ["**"],
-    "exclude": ["node_modules", "dist", "cdk.out", "**/*.js", "**/*.d.ts"]
+    "exclude": ["node_modules", "dist", "cdk.out", "test", "**/*.js", "**/*.d.ts"]
   },
   "context": {
     "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
     "@aws-cdk/core:checkSecretUsage": true,
     "@aws-cdk/core:target-partitions": ["aws"],
     "@aws-cdk-containers/ecs-service-extensions:enableDefaultLogDriver": true,
-    "@aws-cdk/core:stackRelativeExports": true
+    "@aws-cdk/core:stackRelativeExports": true,
+    "environment": "prod",
+    "githubOrg": "aws-debut",
+    "githubRepo": "aws-debut"
   }
 }
