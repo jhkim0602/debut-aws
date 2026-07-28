@@ -7,6 +7,9 @@ import { Principal } from '../auth/principal.decorator';
 import { Principal as PrincipalType } from '../auth/jwt.strategy';
 import { IdentityService } from '../identity/identity.service';
 import { JobApplicationService } from './job-application.service';
+import { CreatePostingDto } from './dto/create-posting.dto';
+import { UpdateStatusDto } from './dto/update-status.dto';
+import { ApplyJobDto } from './dto/apply-job.dto';
 
 @Controller('jobs')
 @UseGuards(JwtAuthGuard)
@@ -25,28 +28,28 @@ export class JobApplicationController {
   @Post()
   async createPosting(
     @Principal() principal: PrincipalType,
-    @Body() body: { company: string; position: string; url: string; deadline?: string },
+    @Body() dto: CreatePostingDto,
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.jobService.createPosting(user.id, body);
+    return this.jobService.createPosting(user.id, dto);
   }
 
   @Patch(':id/status')
   async updateStatus(
     @Principal() principal: PrincipalType,
     @Param('id') id: string,
-    @Body('status') status: 'bookmarked' | 'applying' | 'applied' | 'interview' | 'offered' | 'rejected' | 'accepted',
+    @Body() dto: UpdateStatusDto,
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.jobService.updateStatus(id, user.id, status);
+    return this.jobService.updateStatus(id, user.id, dto.status);
   }
 
   @Post(':id/apply')
   async apply(
     @Param('id') postingId: string,
-    @Body() body: { resumeId?: string; coverLetterId?: string },
+    @Body() dto: ApplyJobDto,
   ) {
-    return this.jobService.apply(postingId, body.resumeId, body.coverLetterId);
+    return this.jobService.apply(postingId, dto.resumeId, dto.coverLetterId);
   }
 
   @Post(':id/bookmark')

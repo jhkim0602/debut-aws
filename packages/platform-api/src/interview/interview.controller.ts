@@ -7,6 +7,7 @@ import { Principal } from '../auth/principal.decorator';
 import { Principal as PrincipalType } from '../auth/jwt.strategy';
 import { IdentityService } from '../identity/identity.service';
 import { InterviewService } from './interview.service';
+import { CreateSessionDto } from './dto/create-session.dto';
 
 @Controller('interviews')
 @UseGuards(JwtAuthGuard)
@@ -25,10 +26,10 @@ export class InterviewController {
   @Post()
   async create(
     @Principal() principal: PrincipalType,
-    @Body() body: { type: 'behavioral' | 'technical' | 'portfolio'; config: Record<string, unknown> },
+    @Body() dto: CreateSessionDto,
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.interviewService.createSession(user.id, body.type, body.config);
+    return this.interviewService.createSession(user.id, dto.type, dto.config);
   }
 
   @Get(':id')

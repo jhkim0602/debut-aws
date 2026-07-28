@@ -7,6 +7,7 @@ import { Principal } from '../auth/principal.decorator';
 import { Principal as PrincipalType } from '../auth/jwt.strategy';
 import { IdentityService } from '../identity/identity.service';
 import { PortfolioService } from './portfolio.service';
+import { CreatePortfolioDto } from './dto/create-portfolio.dto';
 
 @Controller('portfolios')
 @UseGuards(JwtAuthGuard)
@@ -31,10 +32,10 @@ export class PortfolioController {
   @Post()
   async create(
     @Principal() principal: PrincipalType,
-    @Body() body: { title: string; slug: string; description?: string },
+    @Body() dto: CreatePortfolioDto,
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.portfolioService.create(user.id, body);
+    return this.portfolioService.create(user.id, dto);
   }
 
   @Patch(':id/publish')

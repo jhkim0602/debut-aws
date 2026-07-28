@@ -7,6 +7,9 @@ import { Principal } from '../auth/principal.decorator';
 import { Principal as PrincipalType } from '../auth/jwt.strategy';
 import { IdentityService } from '../identity/identity.service';
 import { CommunityService } from './community.service';
+import { CreateCommunityDto } from './dto/create-community.dto';
+import { CreatePostDto } from './dto/create-post.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
 
 @Controller('communities')
 export class CommunityController {
@@ -29,10 +32,10 @@ export class CommunityController {
   @UseGuards(JwtAuthGuard)
   async create(
     @Principal() principal: PrincipalType,
-    @Body() body: { name: string; slug: string; description?: string; isPublic?: boolean },
+    @Body() dto: CreateCommunityDto,
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.communityService.create(user.id, body);
+    return this.communityService.create(user.id, dto);
   }
 
   @Get(':id/posts')
@@ -45,10 +48,10 @@ export class CommunityController {
   async createPost(
     @Principal() principal: PrincipalType,
     @Param('id') communityId: string,
-    @Body() body: { title: string; content: string; type?: 'discussion' | 'question' | 'announcement' | 'resource' },
+    @Body() dto: CreatePostDto,
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.communityService.createPost(communityId, user.id, body);
+    return this.communityService.createPost(communityId, user.id, dto);
   }
 
   @Post('posts/:postId/comments')
@@ -56,9 +59,9 @@ export class CommunityController {
   async addComment(
     @Principal() principal: PrincipalType,
     @Param('postId') postId: string,
-    @Body() body: { content: string; parentId?: string },
+    @Body() dto: CreateCommentDto,
   ) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.communityService.addComment(postId, user.id, body.content, body.parentId);
+    return this.communityService.addComment(postId, user.id, dto.content, dto.parentId);
   }
 }

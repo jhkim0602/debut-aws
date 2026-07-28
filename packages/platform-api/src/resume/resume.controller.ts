@@ -7,6 +7,7 @@ import { Principal } from '../auth/principal.decorator';
 import { Principal as PrincipalType } from '../auth/jwt.strategy';
 import { IdentityService } from '../identity/identity.service';
 import { ResumeService } from './resume.service';
+import { CreateResumeDto } from './dto/create-resume.dto';
 
 @Controller('resumes')
 @UseGuards(JwtAuthGuard)
@@ -29,9 +30,9 @@ export class ResumeController {
   }
 
   @Post()
-  async create(@Principal() principal: PrincipalType, @Body('title') title: string) {
+  async create(@Principal() principal: PrincipalType, @Body() dto: CreateResumeDto) {
     const user = await this.identityService.resolveOrCreate(principal);
-    return this.resumeService.create(user.id, title);
+    return this.resumeService.create(user.id, dto.title);
   }
 
   @Patch(':id/activate')
