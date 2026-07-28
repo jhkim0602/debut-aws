@@ -1,0 +1,14 @@
+{
+  "name": "@aws-debut/security",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Security scanning infrastructure: DAST, dependency audit, container scan, secrets scan",
+  "scripts": {
+    "dast": "bash scripts/dast-scan.sh",
+    "audit": "bash scripts/dependency-audit.sh",
+    "container-scan": "bash scripts/container-scan.sh",
+    "secrets-scan": "bash scripts/secrets-scan.sh",
+    "scan:all": "bash scripts/dependency-audit.sh && bash scripts/secrets-scan.sh"
+  },
+  "devDependencies": {}
+}
