@@ -75,8 +75,10 @@ describe('Yjs concurrent edit POC', () => {
   });
 
   it('handles last-writer-wins for same-key map conflicts', () => {
-    const doc1 = new Y.Doc({ clientID: 1 });
-    const doc2 = new Y.Doc({ clientID: 2 });
+    const doc1 = new Y.Doc();
+    (doc1 as any).clientID = 1;
+    const doc2 = new Y.Doc();
+    (doc2 as any).clientID = 2;
 
     syncDocs(doc1, doc2);
 
