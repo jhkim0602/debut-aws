@@ -1,0 +1,59 @@
+# Gitleaks configuration
+# Extends the default rules with project-specific allowlists
+
+title = "aws-debut gitleaks config"
+
+[extend]
+# Use default gitleaks rules as base
+useDefault = true
+
+[allowlist]
+description = "Project-specific allowlist for legitimate patterns"
+
+# Allow test/synthetic credentials used in development
+paths = [
+  '''\.env\.example$''',
+  '''\.env\.test$''',
+  '''docker-compose\.yml$''',
+  '''docker-compose\.test\.yml$''',
+  '''packages/security/''',
+  '''test/.*\.spec\.(ts|js)$''',
+  '''test/.*\.test\.(ts|js)$''',
+  '''\.github/workflows/.*\.yml$''',
+]
+
+# Allow known non-secret patterns
+regexes = [
+  # Synthetic test passwords
+  '''SyntheticPass123!''',
+  # Docker Compose default dev passwords
+  '''debut_local''',
+  # Placeholder/example tokens
+  '''your-.*-here''',
+  '''change-me''',
+  '''dev-secret-change-me''',
+  # AWS example account IDs (all zeros, all ones)
+  '''000000000000''',
+  '''123456789012''',
+]
+
+# Known false positive commits (add SHAs here as needed)
+commits = []
+
+[[rules]]
+id = "pnpm-lockfile-integrity"
+description = "Ignore integrity hashes in lockfiles"
+path = '''pnpm-lock\.yaml$'''
+regex = '''integrity.*sha[0-9]+-'''
+[rules.allowlist]
+description = "Lockfile integrity hashes are not secrets"
+regexes = ['''.*''']
+
+[[rules]]
+id = "test-jwt-tokens"
+description = "Ignore JWT tokens in test files"
+path = '''(test|spec|__tests__).*\.(ts|js)$'''
+regex = '''eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'''
+[rules.allowlist]
+description = "Test JWTs are synthetic"
+regexes = ['''.*''']

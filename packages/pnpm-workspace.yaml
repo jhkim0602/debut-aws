@@ -5,3 +5,4 @@ packages:
   - "workspace-server"
   - "infra"
   - "e2e"
+  - "security"

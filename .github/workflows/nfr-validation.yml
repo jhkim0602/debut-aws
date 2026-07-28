@@ -1,0 +1,229 @@
+name: NFR Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_load_test:
+        description: 'Run k6 load tests'
+        type: boolean
+        default: true
+      run_security_scan:
+        description: 'Run security scans'
+        type: boolean
+        default: true
+      run_migration_rehearsal:
+        description: 'Run migration rehearsal'
+        type: boolean
+        default: true
+  # Run before deployment (triggered by deploy workflow)
+  workflow_call:
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  load-test:
+    if: ${{ inputs.run_load_test != false }}
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: debut
+          POSTGRES_PASSWORD: debut_local
+          POSTGRES_DB: debut
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U debut"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: packages
+    env:
+      DATABASE_URL: postgresql://debut:debut_local@localhost:5432/debut
+      REDIS_URL: redis://localhost:6379
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: packages/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      # Apply migrations
+      - run: pnpm --filter @aws-debut/data-contracts migrate
+
+      # Build and start the API in background
+      - run: pnpm --filter @aws-debut/platform-api build
+      - name: Start platform-api
+        run: |
+          pnpm --filter @aws-debut/platform-api start:prod &
+          echo "Waiting for API to start..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3001/health > /dev/null 2>&1; then
+              echo "API is ready"
+              break
+            fi
+            sleep 2
+          done
+
+      # Install k6
+      - name: Install k6
+        run: |
+          sudo gpg -k
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D68
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+        working-directory: .
+
+      # Run k6 smoke test
+      - name: Run k6 smoke test
+        run: |
+          k6 run \
+            --env BASE_URL=http://localhost:3001 \
+            --summary-export=/tmp/k6-summary.json \
+            --out json=/tmp/k6-results.json \
+            platform-api/test/load/smoke.js
+        working-directory: packages
+
+      # Upload k6 results
+      - name: Upload k6 report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-load-test-results
+          path: /tmp/k6-*.json
+          retention-days: 14
+
+  security-scan:
+    if: ${{ inputs.run_security_scan != false }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for gitleaks
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: packages/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      # Dependency audit
+      - name: Run dependency audit
+        run: |
+          mkdir -p security/reports
+          pnpm audit --json > security/reports/pnpm-audit-ci.json 2>/dev/null || true
+          # Check for critical/high
+          CRITICAL=$(grep -o '"critical":[0-9]*' security/reports/pnpm-audit-ci.json | head -1 | cut -d: -f2 || echo "0")
+          HIGH=$(grep -o '"high":[0-9]*' security/reports/pnpm-audit-ci.json | head -1 | cut -d: -f2 || echo "0")
+          echo "Critical: ${CRITICAL:-0}, High: ${HIGH:-0}"
+          if [ "${CRITICAL:-0}" -gt 0 ] || [ "${HIGH:-0}" -gt 0 ]; then
+            echo "::warning::Dependency vulnerabilities found: ${CRITICAL:-0} critical, ${HIGH:-0} high"
+          fi
+
+      # Secrets scan with gitleaks
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --config packages/security/config/.gitleaks.toml
+        continue-on-error: true
+
+      # Container scan (only if images exist)
+      - name: Run Trivy container scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'HIGH,CRITICAL'
+          format: 'json'
+          output: 'packages/security/reports/trivy-fs-ci.json'
+        continue-on-error: true
+
+      # Upload security reports
+      - name: Upload security reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-scan-results
+          path: packages/security/reports/
+          retention-days: 30
+
+  migration-rehearsal:
+    if: ${{ inputs.run_migration_rehearsal != false }}
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: debut
+          POSTGRES_PASSWORD: debut_local
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U debut"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # Forward migration rehearsal
+      - name: Run forward migration rehearsal
+        env:
+          PG_HOST: localhost
+          PG_PORT: "5432"
+          PG_USER: debut
+          PG_PASSWORD: debut_local
+        run: bash scripts/migration/rehearse-forward.sh
+
+      # Rollback rehearsal
+      - name: Run rollback rehearsal
+        env:
+          PG_HOST: localhost
+          PG_PORT: "5432"
+          PG_USER: debut
+          PG_PASSWORD: debut_local
+        run: bash scripts/migration/rehearse-rollback.sh
+
+      # Seed verification
+      - name: Run seed verification
+        env:
+          PG_HOST: localhost
+          PG_PORT: "5432"
+          PG_USER: debut
+          PG_PASSWORD: debut_local
+        run: bash scripts/migration/rehearse-seed.sh
