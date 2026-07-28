@@ -13,7 +13,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.cjs.json",
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate"
+    "migrate": "drizzle-kit migrate",
+    "test:integration": "vitest run --reporter=verbose src/schema/*.integration.test.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.0"
