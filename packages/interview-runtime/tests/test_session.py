@@ -104,6 +104,21 @@ class TestSessionStateTransitions:
         session.start()
         assert session.is_terminal is False
 
+    def test_not_terminal_paused(self):
+        session = InterviewSession(user_id="user-1")
+        session.start()
+        session.pause()
+        assert session.is_terminal is False
+
+    def test_multiple_pause_resume_cycles(self):
+        session = InterviewSession(user_id="user-1")
+        session.start()
+        session.pause()
+        session.resume()
+        session.pause()
+        session.resume()
+        assert session.state == SessionState.IN_PROGRESS
+
 
 class TestSessionQuestionManagement:
     """Verify question tracking within a session."""
@@ -141,3 +156,45 @@ class TestSessionQuestionManagement:
         assert d["state"] == "in_progress"
         assert d["question_count"] == 1
         assert d["current_question_index"] == 0
+
+    def test_question_record_fields(self):
+        session = InterviewSession(user_id="user-1")
+        session.start()
+        record = session.add_question("질문")
+        assert record.question_id != ""
+        assert record.started_at > 0
+        assert record.completed_at == 0.0
+        assert record.answer_transcript == ""
+        assert record.feedback == ""
+
+    def test_question_answer_lifecycle(self):
+        session = InterviewSession(user_id="user-1")
+        session.start()
+        record = session.add_question("강점이 뭡니까?")
+        record.answer_transcript = "성실함입니다"
+        record.feedback = "좋은 답변입니다"
+        record.completed_at = 1000.0
+
+        assert record.answer_transcript == "성실함입니다"
+        assert record.feedback == "좋은 답변입니다"
+        assert record.completed_at == 1000.0
+
+
+class TestSessionMetadata:
+    """Verify session metadata handling."""
+
+    def test_metadata_defaults_empty(self):
+        session = InterviewSession(user_id="user-1")
+        assert session.metadata == {}
+
+    def test_metadata_can_store_context(self):
+        session = InterviewSession(user_id="user-1")
+        session.metadata["context"] = "프론트엔드 개발자"
+        session.metadata["level"] = "senior"
+        assert session.metadata["context"] == "프론트엔드 개발자"
+        assert session.metadata["level"] == "senior"
+
+    def test_session_id_is_unique(self):
+        s1 = InterviewSession(user_id="user-1")
+        s2 = InterviewSession(user_id="user-1")
+        assert s1.session_id != s2.session_id

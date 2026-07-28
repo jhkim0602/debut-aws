@@ -1,20 +1,43 @@
 """FastAPI application for Interview Runtime service."""
 
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Query, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
+from .checkpoint import CheckpointStore
+from .config import settings
 from .metrics import metrics
+from .session_manager import SessionManager
 from .ws_handler import InterviewWSHandler
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# Shared instances
+_checkpoint_store = CheckpointStore(
+    max_checkpoints_per_session=settings.max_checkpoints_per_session
+)
+_session_manager = SessionManager(checkpoint_store=_checkpoint_store)
+_ws_handler = InterviewWSHandler(session_manager=_session_manager)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application lifespan: start/stop background tasks."""
+    _session_manager.start_background_tasks()
+    logger.info("Interview Runtime started (timeout=%ds)", settings.session_timeout_seconds)
+    yield
+    _session_manager.stop_background_tasks()
+    logger.info("Interview Runtime stopped")
+
+
 app = FastAPI(
     title="Interview Runtime",
     description="AI Mock Interview service using AWS Bedrock, Transcribe, and Polly",
-    version="0.1.0",
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -25,26 +48,28 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-_ws_handler = InterviewWSHandler()
-
 
 @app.get("/health")
 async def health() -> dict:
     """Health check endpoint."""
-    return {"status": "healthy", "service": "interview-runtime"}
+    return {
+        "status": "healthy",
+        "service": "interview-runtime",
+        "active_sessions": _session_manager.active_session_count,
+    }
 
 
 @app.get("/metrics")
 async def get_metrics() -> dict:
-    """POC metrics endpoint for latency validation.
+    """Metrics endpoint for latency validation.
 
     Returns latency percentiles for Bedrock, Transcribe, and Polly operations.
-    Used during POC gate review to verify performance targets.
     """
     return {
         "status": "ok",
         "summaries": metrics.get_all_summaries(),
         "backpressure_drops": metrics.backpressure_drops,
+        "active_sessions": _session_manager.active_session_count,
     }
 
 
@@ -63,5 +88,6 @@ async def ws_interview(
     """WebSocket endpoint for real-time interview sessions.
 
     Connect with a valid Cognito JWT token as a query parameter.
+    Supports session start, resume, pause, and checkpoint.
     """
     await _ws_handler.handle(websocket, token)

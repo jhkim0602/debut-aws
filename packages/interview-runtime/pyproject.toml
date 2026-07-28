@@ -1,7 +1,7 @@
 [project]
 name = "interview-runtime"
-version = "0.1.0"
-description = "AI Mock Interview Runtime - AWS Bedrock + Transcribe + Polly POC"
+version = "1.0.0"
+description = "AI Mock Interview Runtime - WebSocket server with state machine, checkpoint/resume, and AWS Bedrock/Transcribe/Polly integration"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",

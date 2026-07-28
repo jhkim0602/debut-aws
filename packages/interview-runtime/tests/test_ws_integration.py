@@ -1,10 +1,9 @@
 """Integration tests for the WebSocket interview handler with mocked AWS services.
 
-These tests verify the full interview flow including Korean language handling,
-latency tracking, and backpressure behavior.
+Tests verify the full interview flow including Korean language handling,
+checkpoint/resume, backpressure, and session lifecycle.
 """
 
-import base64
 import json
 from unittest.mock import MagicMock, patch
 
@@ -74,6 +73,7 @@ class TestHealthEndpoint:
         data = response.json()
         assert data["status"] == "healthy"
         assert data["service"] == "interview-runtime"
+        assert "active_sessions" in data
 
 
 class TestMetricsEndpoint:
@@ -115,6 +115,9 @@ class TestWSSessionStart:
         mock_settings.bedrock_streaming_enabled = False
         mock_settings.max_questions_per_session = 10
         mock_settings.polly_output_format = "mp3"
+        mock_settings.outbound_buffer_size = 100
+        mock_settings.outbound_high_watermark = 0.8
+        mock_settings.outbound_low_watermark = 0.5
 
         korean_question = "자기소개를 해 주시겠습니까?"
         mock_aws_clients["bedrock"].invoke_model.return_value = _bedrock_response(
@@ -133,6 +136,7 @@ class TestWSSessionStart:
             msg = ws.receive_json()
             assert msg["type"] == "session_started"
             assert "session_id" in msg
+            assert msg["resumed"] is False
 
             # Should receive question
             msg = ws.receive_json()
@@ -160,6 +164,9 @@ class TestWSKoreanFlow:
         mock_settings.bedrock_streaming_enabled = False
         mock_settings.max_questions_per_session = 1
         mock_settings.polly_output_format = "mp3"
+        mock_settings.outbound_buffer_size = 100
+        mock_settings.outbound_high_watermark = 0.8
+        mock_settings.outbound_low_watermark = 0.5
 
         mock_aws_clients["bedrock"].invoke_model.return_value = _bedrock_response(
             "팀워크 경험을 말씀해 주세요."
@@ -207,7 +214,12 @@ class TestWSAuthFailure:
 class TestWSErrorHandling:
     """Test error handling in WebSocket messages."""
 
-    def test_invalid_json_returns_error(self, mock_auth, mock_aws_clients):
+    @patch("src.ws_handler.settings")
+    def test_invalid_json_returns_error(self, mock_settings, mock_auth, mock_aws_clients):
+        mock_settings.outbound_buffer_size = 100
+        mock_settings.outbound_high_watermark = 0.8
+        mock_settings.outbound_low_watermark = 0.5
+
         client = TestClient(app)
         with client.websocket_connect("/ws/interview?token=test") as ws:
             ws.send_text("not valid json{{{")
@@ -227,6 +239,9 @@ class TestWSPauseResume:
         mock_settings.bedrock_streaming_enabled = False
         mock_settings.max_questions_per_session = 10
         mock_settings.polly_output_format = "mp3"
+        mock_settings.outbound_buffer_size = 100
+        mock_settings.outbound_high_watermark = 0.8
+        mock_settings.outbound_low_watermark = 0.5
 
         mock_aws_clients["bedrock"].invoke_model.return_value = _bedrock_response(
             "질문입니다."
@@ -246,8 +261,8 @@ class TestWSPauseResume:
             msg = ws.receive_json()
             assert msg["type"] == "session_paused"
 
-            # Resume
-            ws.send_json({"type": "resume"})
+            # Resume (unpause)
+            ws.send_json({"type": "unpause"})
             msg = ws.receive_json()
             assert msg["type"] == "session_resumed"
 
@@ -255,3 +270,78 @@ class TestWSPauseResume:
             ws.send_json({"type": "end_session"})
             msg = ws.receive_json()
             assert msg["type"] == "session_ended"
+
+
+class TestWSCheckpointResume:
+    """Test checkpoint save and session resume over WebSocket."""
+
+    @patch("src.ws_handler.settings")
+    def test_checkpoint_saved_after_answer(
+        self, mock_settings, mock_auth, mock_aws_clients
+    ):
+        """Checkpoint should be saved after each Q&A exchange."""
+        mock_settings.bedrock_streaming_enabled = False
+        mock_settings.max_questions_per_session = 10
+        mock_settings.polly_output_format = "mp3"
+        mock_settings.outbound_buffer_size = 100
+        mock_settings.outbound_high_watermark = 0.8
+        mock_settings.outbound_low_watermark = 0.5
+
+        # First call: question, Second call: feedback, Third: next question
+        mock_aws_clients["bedrock"].invoke_model.side_effect = [
+            _bedrock_response("첫 질문입니다"),
+            _bedrock_response("좋은 답변입니다"),
+            _bedrock_response("두 번째 질문"),
+        ]
+
+        client = TestClient(app)
+        with client.websocket_connect("/ws/interview?token=test-jwt") as ws:
+            ws.send_json({"type": "start", "interview_type": "behavioral"})
+
+            # Consume startup messages (session_started, question, audio)
+            ws.receive_json()  # session_started
+            ws.receive_json()  # question
+            ws.receive_json()  # audio
+
+            # End answer without transcribe (no audio was sent)
+            ws.send_json({"type": "end_answer"})
+
+            # After end_answer with no transcribe active, we get:
+            # checkpoint_saved, next question, audio
+            messages = []
+            for _ in range(3):
+                try:
+                    msg = ws.receive_json()
+                    messages.append(msg)
+                except Exception:
+                    break
+
+            types = [m["type"] for m in messages]
+            assert "checkpoint_saved" in types
+
+            ws.send_json({"type": "end_session"})
+
+    @patch("src.ws_handler.settings")
+    def test_list_resumable_sessions(
+        self, mock_settings, mock_auth, mock_aws_clients
+    ):
+        """Can list resumable sessions."""
+        mock_settings.bedrock_streaming_enabled = False
+        mock_settings.max_questions_per_session = 10
+        mock_settings.polly_output_format = "mp3"
+        mock_settings.outbound_buffer_size = 100
+        mock_settings.outbound_high_watermark = 0.8
+        mock_settings.outbound_low_watermark = 0.5
+
+        mock_aws_clients["bedrock"].invoke_model.return_value = _bedrock_response(
+            "질문"
+        )
+
+        client = TestClient(app)
+        with client.websocket_connect("/ws/interview?token=test-jwt") as ws:
+            ws.send_json({"type": "list_resumable"})
+            msg = ws.receive_json()
+            assert msg["type"] == "resumable_sessions"
+            assert isinstance(msg["sessions"], list)
+
+            ws.send_json({"type": "end_session"})
