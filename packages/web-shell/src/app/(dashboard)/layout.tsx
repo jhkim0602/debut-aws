@@ -3,6 +3,10 @@ import { auth } from "@/lib/auth";
 import { getNotifications } from "@/lib/api";
 import { Sidebar } from "@/components/sidebar";
 import { NotificationBell } from "@/components/notification-bell";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { UserMenu } from "@/components/user-menu";
+import { MobileHeader } from "@/components/mobile-header";
+import { SidebarMobile } from "@/components/sidebar-mobile";
 
 export default async function DashboardLayout({
   children,
@@ -25,12 +29,28 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <Sidebar />
+      {/* Desktop sidebar — hidden on mobile */}
+      <div className="hidden md:block">
+        <Sidebar />
+      </div>
+
+      {/* Mobile sidebar overlay */}
+      <SidebarMobile />
+
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-16 items-center justify-end border-b border-gray-200 bg-white px-6">
-          <NotificationBell initialCount={unreadCount} />
+        {/* Mobile header with hamburger */}
+        <MobileHeader />
+
+        {/* Desktop header */}
+        <header className="hidden md:flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6">
+          <Breadcrumbs />
+          <div className="flex items-center gap-3">
+            <NotificationBell initialCount={unreadCount} />
+            <UserMenu />
+          </div>
         </header>
-        <main className="flex-1 overflow-y-auto bg-gray-50 p-6">
+
+        <main className="flex-1 overflow-y-auto bg-gray-50 p-4 md:p-6">
           {children}
         </main>
       </div>
