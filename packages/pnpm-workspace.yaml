@@ -1,4 +1,5 @@
 packages:
+  - "content-ingestion"
   - "data-contracts"
   - "platform-api"
   - "web-shell"
