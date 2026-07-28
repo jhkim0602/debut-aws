@@ -12,18 +12,23 @@ dependencies = [
     "pydantic-settings>=2.5.0",
     "python-jose[cryptography]>=3.3.0",
     "httpx>=0.27.0",
+    "amazon-transcribe>=0.6.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
     "pytest-asyncio>=0.24.0",
+    "pytest-timeout>=2.3.0",
     "moto[bedrock,transcribe,polly]>=5.0.0",
 ]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

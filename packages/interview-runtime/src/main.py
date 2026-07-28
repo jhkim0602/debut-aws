@@ -5,6 +5,7 @@ import logging
 from fastapi import FastAPI, Query, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
+from .metrics import metrics
 from .ws_handler import InterviewWSHandler
 
 logging.basicConfig(level=logging.INFO)
@@ -31,6 +32,27 @@ _ws_handler = InterviewWSHandler()
 async def health() -> dict:
     """Health check endpoint."""
     return {"status": "healthy", "service": "interview-runtime"}
+
+
+@app.get("/metrics")
+async def get_metrics() -> dict:
+    """POC metrics endpoint for latency validation.
+
+    Returns latency percentiles for Bedrock, Transcribe, and Polly operations.
+    Used during POC gate review to verify performance targets.
+    """
+    return {
+        "status": "ok",
+        "summaries": metrics.get_all_summaries(),
+        "backpressure_drops": metrics.backpressure_drops,
+    }
+
+
+@app.post("/metrics/reset")
+async def reset_metrics() -> dict:
+    """Reset collected metrics (for test isolation)."""
+    metrics.reset()
+    return {"status": "reset"}
 
 
 @app.websocket("/ws/interview")

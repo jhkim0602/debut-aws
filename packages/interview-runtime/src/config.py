@@ -4,7 +4,11 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    """Interview runtime settings from environment."""
+    """Interview runtime settings from environment.
+
+    All settings can be overridden via environment variables.
+    Defaults are tuned for Korean language processing.
+    """
 
     aws_region: str = "ap-northeast-2"
     bedrock_model_id: str = "anthropic.claude-sonnet-4-20250514"
@@ -19,9 +23,18 @@ class Settings(BaseSettings):
     max_questions_per_session: int = 10
     session_timeout_seconds: int = 1800  # 30 min
 
-    # Backpressure
+    # Backpressure tuning
     max_audio_queue_size: int = 50
     transcribe_chunk_size_bytes: int = 8192
+
+    # Streaming configuration
+    bedrock_streaming_enabled: bool = True
+    polly_chunked_threshold: int = 200  # chars above which to chunk TTS
+
+    # Latency thresholds for POC validation (ms)
+    latency_bedrock_p95_target: int = 5000
+    latency_polly_p95_target: int = 2000
+    latency_transcribe_p95_target: int = 500
 
     model_config = {"env_prefix": "", "case_sensitive": False}
 
