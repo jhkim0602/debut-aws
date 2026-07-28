@@ -1,35 +1,76 @@
+"""Handler for cover letter generation jobs.
+
+Generates personalized cover letter answers using STAR methodology
+based on the candidate's resume and target company information.
+"""
+
 import structlog
+
 from ..bedrock import BedrockClient
+from .base import BaseHandler
 
 logger = structlog.get_logger()
 
+SYSTEM_PROMPT = """\
+You are an expert career writer specializing in cover letters and
+self-introduction documents for Korean job applications.
+Use the STAR method (Situation, Task, Action, Result) for structured answers.
+Always respond with valid JSON."""
 
-class CoverLetterGenerateHandler:
-    def __init__(self):
-        self.bedrock = BedrockClient()
+USER_PROMPT_TEMPLATE = """\
+Write cover letter answers for the following application.
+
+## Candidate Summary
+{resume_summary}
+
+## Company Information
+{company_info}
+
+## Questions
+{questions_formatted}
+
+## Instructions
+- Write concrete, authentic answers using the STAR method
+- Tailor each answer to show fit with the company's values and role
+- Keep each answer between 400-800 characters (Korean)
+- Use professional but warm tone
+- Write in Korean
+
+## Output Format (JSON)
+{{
+  "answers": [
+    {{
+      "question": "Original question text",
+      "answer": "Full answer text",
+      "keywords_used": ["relevant keyword 1", ...]
+    }}
+  ],
+  "overall_tone": "Description of the overall narrative tone",
+  "word_count_total": 0
+}}"""
+
+
+class CoverLetterGenerateHandler(BaseHandler):
+    def __init__(self, bedrock: BedrockClient | None = None):
+        self.bedrock = bedrock or BedrockClient()
 
     async def execute(self, job_id: str, job_input: dict) -> dict:
+        self.validate_input(job_input, ["questions"])
+
         questions = job_input["questions"]
         resume_summary = job_input.get("resume_summary", "")
         company_info = job_input.get("company_info", "")
 
-        prompt = f"""다음 자기소개서 문항들에 대한 답변을 작성해주세요.
+        questions_formatted = "\n".join(
+            f"{i + 1}. {q}" for i, q in enumerate(questions)
+        )
 
-## 지원자 요약
-{resume_summary}
+        prompt = USER_PROMPT_TEMPLATE.format(
+            resume_summary=resume_summary,
+            company_info=company_info,
+            questions_formatted=questions_formatted,
+        )
 
-## 회사 정보
-{company_info}
-
-## 문항
-{chr(10).join(f'{i+1}. {q}' for i, q in enumerate(questions))}
-
-## 요구사항
-- 각 문항에 대해 구체적이고 진정성 있는 답변 작성
-- STAR 기법 활용
-- 한국어로 자연스럽게 작성
-- JSON 배열로 각 문항의 답변 반환"""
-
-        result = await self.bedrock.invoke(prompt)
-        logger.info("cover_letter_generated", job_id=job_id)
+        result = await self.bedrock.invoke(prompt, system=SYSTEM_PROMPT)
+        logger.info("handler.cover_letter.done", job_id=job_id)
         return {"answers": result}

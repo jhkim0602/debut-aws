@@ -1,36 +1,76 @@
+"""Handler for interview feedback generation jobs.
+
+Analyzes interview Q&A responses and generates structured feedback
+including scoring, strengths, and improvement areas.
+"""
+
 import structlog
+
 from ..bedrock import BedrockClient
+from .base import BaseHandler
 
 logger = structlog.get_logger()
 
+SYSTEM_PROMPT = """\
+You are a senior hiring manager and interview coach with extensive
+experience evaluating technical and behavioral interviews.
+Provide constructive, specific, and actionable feedback.
+Always respond with valid JSON."""
 
-class InterviewFeedbackHandler:
-    def __init__(self):
-        self.bedrock = BedrockClient()
+USER_PROMPT_TEMPLATE = """\
+Evaluate the following {session_type} interview responses.
+
+## Questions and Answers
+{qa_text}
+
+## Evaluation Criteria
+1. Overall score (1-100)
+2. Strengths (up to 5, specific with evidence from answers)
+3. Areas for improvement (up to 5, with concrete suggestions)
+4. Per-answer detailed feedback with individual scores
+
+## Output Format (JSON)
+{{
+  "overall_score": 0,
+  "grade": "A/B/C/D/F",
+  "strengths": [
+    {{"point": "Strength description", "evidence": "Quote or reference from answer"}}
+  ],
+  "improvements": [
+    {{"point": "Improvement area", "suggestion": "How to improve", "priority": "high/medium/low"}}
+  ],
+  "detailed_feedback": [
+    {{
+      "question_index": 1,
+      "score": 0,
+      "feedback": "Detailed feedback text",
+      "model_answer_hint": "Brief suggestion for a better approach"
+    }}
+  ],
+  "next_steps": ["Recommended preparation action 1", ...]
+}}"""
+
+
+class InterviewFeedbackHandler(BaseHandler):
+    def __init__(self, bedrock: BedrockClient | None = None):
+        self.bedrock = bedrock or BedrockClient()
 
     async def execute(self, job_id: str, job_input: dict) -> dict:
+        self.validate_input(job_input, ["session_type", "questions_and_answers"])
+
         session_type = job_input["session_type"]
         questions_and_answers = job_input["questions_and_answers"]
 
         qa_text = "\n\n".join(
-            f"Q{i+1}: {qa['question']}\nA{i+1}: {qa['answer']}"
+            f"Q{i + 1}: {qa['question']}\nA{i + 1}: {qa['answer']}"
             for i, qa in enumerate(questions_and_answers)
         )
 
-        prompt = f"""다음 {session_type} 면접 답변에 대한 종합 피드백을 작성해주세요.
+        prompt = USER_PROMPT_TEMPLATE.format(
+            session_type=session_type,
+            qa_text=qa_text,
+        )
 
-## 질문과 답변
-{qa_text}
-
-## 평가 항목
-1. 전체 점수 (1-100)
-2. 강점 (최대 5개)
-3. 개선점 (최대 5개)
-4. 각 답변별 상세 피드백
-
-JSON 형식으로 반환:
-{{"overall_score": int, "strengths": [...], "improvements": [...], "detailed_feedback": [...]}}"""
-
-        result = await self.bedrock.invoke(prompt)
-        logger.info("interview_feedback_generated", job_id=job_id)
+        result = await self.bedrock.invoke(prompt, system=SYSTEM_PROMPT)
+        logger.info("handler.interview_feedback.done", job_id=job_id)
         return {"feedback": result}
