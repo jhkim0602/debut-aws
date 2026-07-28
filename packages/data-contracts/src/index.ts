@@ -1,3 +1,4 @@
+// Schema tables
 export {
   users,
   userProfiles,
@@ -32,6 +33,42 @@ export {
   crawlerResults,
 } from "./schema/index.js";
 
+// Relations
+export {
+  usersRelations,
+  userProfilesRelations,
+  resumeDocumentsRelations,
+  resumeSectionsRelations,
+  coverLettersRelations,
+  coverLetterItemsRelations,
+  portfoliosRelations,
+  portfolioSectionsRelations,
+  portfolioAssetsRelations,
+  jobPostingsRelations,
+  jobApplicationsRelations,
+  jobBookmarksRelations,
+  interviewSessionsRelations,
+  interviewQuestionsRelations,
+  interviewAnswersRelations,
+  interviewReportsRelations,
+  workspacesRelations,
+  workspaceMembersRelations,
+  workspaceDocumentsRelations,
+  communitiesRelations,
+  communityPostsRelations,
+  communityCommentsRelations,
+  notificationsRelations,
+  notificationPreferencesRelations,
+  contentSourcesRelations,
+  contentItemsRelations,
+  contentTagsRelations,
+  aiJobsRelations,
+  aiJobResultsRelations,
+  crawlerTasksRelations,
+  crawlerResultsRelations,
+} from "./relations.js";
+
+// Enums
 export {
   resumeSectionTypeEnum,
   coverLetterStatusEnum,
@@ -51,6 +88,7 @@ export {
   crawlerResultStatusEnum,
 } from "./enums.js";
 
+// Drizzle type utilities
 export type { InferSelectModel, InferInsertModel } from "drizzle-orm";
 
 import type { InferSelectModel, InferInsertModel } from "drizzle-orm";
@@ -87,6 +125,8 @@ import type {
   crawlerTasks,
   crawlerResults,
 } from "./schema/index.js";
+
+// ─── Select Types (read from DB) ────────────────────────────────────────────
 
 // Identity & Profile
 export type User = InferSelectModel<typeof users>;
