@@ -1,0 +1,647 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`IamConstruct > snapshot matches 1`] = `
+{
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "CustomAWSCDKOpenIdConnectProviderCustomResourceProviderHandlerF2C543E0": {
+      "DependsOn": [
+        "CustomAWSCDKOpenIdConnectProviderCustomResourceProviderRole517FED65",
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": "cdk-hnb659fds-assets-123456789012-us-east-1",
+          "S3Key": "c0d9f24649426c60a1bc01108070535a40353ae6cd8ceccb812969319b936e5d.zip",
+        },
+        "Handler": "__entrypoint__.handler",
+        "MemorySize": 128,
+        "Role": {
+          "Fn::GetAtt": [
+            "CustomAWSCDKOpenIdConnectProviderCustomResourceProviderRole517FED65",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs24.x",
+        "Timeout": 900,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "CustomAWSCDKOpenIdConnectProviderCustomResourceProviderRole517FED65": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:\${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+          },
+        ],
+        "Policies": [
+          {
+            "PolicyDocument": {
+              "Statement": [
+                {
+                  "Action": [
+                    "iam:CreateOpenIDConnectProvider",
+                    "iam:DeleteOpenIDConnectProvider",
+                    "iam:UpdateOpenIDConnectProviderThumbprint",
+                    "iam:AddClientIDToOpenIDConnectProvider",
+                    "iam:RemoveClientIDFromOpenIDConnectProvider",
+                  ],
+                  "Effect": "Allow",
+                  "Resource": "*",
+                },
+              ],
+              "Version": "2012-10-17",
+            },
+            "PolicyName": "Inline",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "IamApiTaskRole14F372E1": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PermissionsBoundary": {
+          "Ref": "IamPermissionBoundaryE071FD32",
+        },
+        "RoleName": "aws-debut-test-api-task",
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "IamApiTaskRoleDefaultPolicy5B9C3638": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+                "cloudwatch:PutMetricData",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:s3:::aws-debut-assets-123456789012/*",
+            },
+            {
+              "Action": "sqs:SendMessage",
+              "Effect": "Allow",
+              "Resource": "arn:aws:sqs:us-east-1:123456789012:aws-debut-ai-jobs",
+            },
+            {
+              "Action": [
+                "cognito-idp:AdminGetUser",
+                "cognito-idp:AdminUpdateUserAttributes",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:cognito-idp:us-east-1:123456789012:userpool/*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "IamApiTaskRoleDefaultPolicy5B9C3638",
+        "Roles": [
+          {
+            "Ref": "IamApiTaskRole14F372E1",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "IamCrawlerTaskRole9A4E15F5": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PermissionsBoundary": {
+          "Ref": "IamPermissionBoundaryE071FD32",
+        },
+        "RoleName": "aws-debut-test-crawler-task",
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "IamCrawlerTaskRoleDefaultPolicy3939F72C": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+                "cloudwatch:PutMetricData",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:DeleteMessage",
+                "sqs:GetQueueAttributes",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:sqs:us-east-1:123456789012:aws-debut-crawler-tasks",
+            },
+            {
+              "Action": "s3:PutObject",
+              "Effect": "Allow",
+              "Resource": "arn:aws:s3:::aws-debut-assets-123456789012/*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "IamCrawlerTaskRoleDefaultPolicy3939F72C",
+        "Roles": [
+          {
+            "Ref": "IamCrawlerTaskRole9A4E15F5",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "IamDeployRoleD33ED844": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                },
+                "StringLike": {
+                  "token.actions.githubusercontent.com:sub": "repo:test-org/test-repo:*",
+                },
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": {
+                  "Ref": "IamGithubOidcE210D3E7",
+                },
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "MaxSessionDuration": 3600,
+        "PermissionsBoundary": {
+          "Ref": "IamPermissionBoundaryE071FD32",
+        },
+        "RoleName": "aws-debut-test-deploy",
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "IamDeployRoleDefaultPolicy49EAFCA0": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "cloudformation:*",
+                "s3:*",
+                "iam:PassRole",
+                "ecs:UpdateService",
+                "ecs:DescribeServices",
+                "ecs:DescribeTaskDefinition",
+                "ecs:RegisterTaskDefinition",
+                "ecs:DeregisterTaskDefinition",
+                "ecr:GetAuthorizationToken",
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:GetDownloadUrlForLayer",
+                "ecr:BatchGetImage",
+                "ecr:PutImage",
+                "ecr:InitiateLayerUpload",
+                "ecr:UploadLayerPart",
+                "ecr:CompleteLayerUpload",
+                "ssm:GetParameter",
+                "sts:AssumeRole",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+              "Sid": "CDKDeploy",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "IamDeployRoleDefaultPolicy49EAFCA0",
+        "Roles": [
+          {
+            "Ref": "IamDeployRoleD33ED844",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "IamEcsExecutionRole20859266": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+              ],
+            ],
+          },
+        ],
+        "PermissionsBoundary": {
+          "Ref": "IamPermissionBoundaryE071FD32",
+        },
+        "RoleName": "aws-debut-test-ecs-execution",
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "IamEcsExecutionRoleDefaultPolicy951C55E6": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "ssm:GetParameters",
+                "ssm:GetParameter",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:secretsmanager:us-east-1:123456789012:secret:aws-debut/*",
+                "arn:aws:ssm:us-east-1:123456789012:parameter/aws-debut/*",
+              ],
+              "Sid": "ReadSecrets",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "IamEcsExecutionRoleDefaultPolicy951C55E6",
+        "Roles": [
+          {
+            "Ref": "IamEcsExecutionRole20859266",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "IamGithubOidcE210D3E7": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "ClientIDList": [
+          "sts.amazonaws.com",
+        ],
+        "CodeHash": "c0d9f24649426c60a1bc01108070535a40353ae6cd8ceccb812969319b936e5d",
+        "RejectUnauthorized": false,
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "CustomAWSCDKOpenIdConnectProviderCustomResourceProviderHandlerF2C543E0",
+            "Arn",
+          ],
+        },
+        "ThumbprintList": [
+          "6938fd4d98bab03faadb97b34396831e3780aea1",
+        ],
+        "Url": "https://token.actions.githubusercontent.com",
+      },
+      "Type": "Custom::AWSCDKOpenIdConnectProvider",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "IamInterviewTaskRole99C206E1": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PermissionsBoundary": {
+          "Ref": "IamPermissionBoundaryE071FD32",
+        },
+        "RoleName": "aws-debut-test-interview-task",
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "IamInterviewTaskRoleDefaultPolicy5B0BD547": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+                "cloudwatch:PutMetricData",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "bedrock:InvokeModel",
+                "bedrock:InvokeModelWithResponseStream",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:bedrock:us-east-1::foundation-model/*",
+            },
+            {
+              "Action": "transcribe:StartStreamTranscription",
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": "polly:SynthesizeSpeech",
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "IamInterviewTaskRoleDefaultPolicy5B0BD547",
+        "Roles": [
+          {
+            "Ref": "IamInterviewTaskRole99C206E1",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "IamPermissionBoundaryE071FD32": {
+      "Properties": {
+        "Description": "",
+        "ManagedPolicyName": "aws-debut-test-boundary",
+        "Path": "/",
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "ecs:*",
+                "ecr:*",
+                "logs:*",
+                "s3:*",
+                "sqs:*",
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret",
+                "ssm:GetParameter*",
+                "cloudwatch:PutMetricData",
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+                "bedrock:InvokeModel",
+                "bedrock:InvokeModelWithResponseStream",
+                "cognito-idp:*",
+                "elasticache:*",
+                "rds:*",
+                "events:*",
+                "sns:Publish",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+              "Sid": "AllowedServices",
+            },
+            {
+              "Action": [
+                "iam:CreateUser",
+                "iam:CreateRole",
+                "iam:DeleteRole",
+                "iam:AttachRolePolicy",
+                "iam:DetachRolePolicy",
+                "iam:PutRolePolicy",
+                "iam:DeleteRolePolicy",
+              ],
+              "Condition": {
+                "StringNotEquals": {
+                  "aws:RequestedRegion": "us-east-1",
+                },
+              },
+              "Effect": "Deny",
+              "Resource": "*",
+              "Sid": "DenyEscalation",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::ManagedPolicy",
+    },
+    "IamWebTaskRoleDefaultPolicyEBF7AAA2": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+                "cloudwatch:PutMetricData",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": "s3:GetObject",
+              "Effect": "Allow",
+              "Resource": "arn:aws:s3:::aws-debut-assets-123456789012/*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "IamWebTaskRoleDefaultPolicyEBF7AAA2",
+        "Roles": [
+          {
+            "Ref": "IamWebTaskRoleF3E0FF84",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "IamWebTaskRoleF3E0FF84": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PermissionsBoundary": {
+          "Ref": "IamPermissionBoundaryE071FD32",
+        },
+        "RoleName": "aws-debut-test-web-task",
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "IamWorkerTaskRoleC790DFBA": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PermissionsBoundary": {
+          "Ref": "IamPermissionBoundaryE071FD32",
+        },
+        "RoleName": "aws-debut-test-worker-task",
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "IamWorkerTaskRoleDefaultPolicy4BF87D9A": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "xray:PutTraceSegments",
+                "xray:PutTelemetryRecords",
+                "cloudwatch:PutMetricData",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents",
+              ],
+              "Effect": "Allow",
+              "Resource": "*",
+            },
+            {
+              "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:DeleteMessage",
+                "sqs:GetQueueAttributes",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:sqs:us-east-1:123456789012:aws-debut-ai-jobs",
+            },
+            {
+              "Action": [
+                "bedrock:InvokeModel",
+                "bedrock:InvokeModelWithResponseStream",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:bedrock:us-east-1::foundation-model/*",
+            },
+            {
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:s3:::aws-debut-assets-123456789012/*",
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "IamWorkerTaskRoleDefaultPolicy4BF87D9A",
+        "Roles": [
+          {
+            "Ref": "IamWorkerTaskRoleC790DFBA",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

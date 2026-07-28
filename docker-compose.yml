@@ -31,7 +31,7 @@ services:
       - "4566:4566"
     environment:
       SERVICES: s3,sqs,events
-      DEFAULT_REGION: ap-northeast-2
+      DEFAULT_REGION: us-east-1
     healthcheck:
       test: ["CMD-SHELL", "awslocal s3 ls 2>/dev/null || exit 1"]
       interval: 10s
@@ -50,11 +50,14 @@ services:
     environment:
       DATABASE_URL: postgresql://debut:debut_local@postgres:5432/debut
       REDIS_URL: redis://redis:6379
-      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
-      COGNITO_REGION: ${AWS_REGION:-ap-northeast-2}
-      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-local}
+      COGNITO_REGION: ${AWS_REGION:-us-east-1}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:-local}
       AWS_ENDPOINT_URL: http://localstack:4566
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SERVICE_NAME: platform-api
+      SQS_AI_JOB_QUEUE_URL: http://localstack:4566/000000000000/aws-debut-ai-jobs
+      ASSETS_BUCKET: aws-debut-assets-local
       NODE_ENV: development
     depends_on:
       postgres:
@@ -78,11 +81,13 @@ services:
       - "3000:3000"
     environment:
       NEXT_PUBLIC_API_URL: http://platform-api:3001
-      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
-      COGNITO_CLIENT_SECRET: ${COGNITO_CLIENT_SECRET}
-      COGNITO_ISSUER: ${COGNITO_ISSUER}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:-local}
+      COGNITO_CLIENT_SECRET: ${COGNITO_CLIENT_SECRET:-local}
+      COGNITO_ISSUER: ${COGNITO_ISSUER:-http://localhost:9229}
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-dev-secret-change-me}
       NEXTAUTH_URL: http://localhost:3000
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SERVICE_NAME: web-shell
     depends_on:
       platform-api:
         condition: service_healthy
@@ -92,6 +97,74 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+  interview-runtime:
+    build:
+      context: ./packages/interview-runtime
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://debut:debut_local@postgres:5432/debut
+      REDIS_URL: redis://redis:6379
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-local}
+      COGNITO_REGION: ${AWS_REGION:-us-east-1}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:-local}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SERVICE_NAME: interview-runtime
+      NODE_ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ai-job-worker:
+    build:
+      context: ./packages/ai-job-worker
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://debut:debut_local@postgres:5432/debut
+      SQS_QUEUE_URL: http://localstack:4566/000000000000/aws-debut-ai-jobs
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      BEDROCK_MODEL_ID: anthropic.claude-sonnet-4-20250514
+      ASSETS_BUCKET: aws-debut-assets-local
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SERVICE_NAME: ai-job-worker
+      NODE_ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+
+  crawler-task:
+    build:
+      context: ./packages/crawler-task
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://debut:debut_local@postgres:5432/debut
+      SQS_QUEUE_URL: http://localstack:4566/000000000000/aws-debut-crawler-tasks
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SERVICE_NAME: crawler-task
+      NODE_ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    profiles:
+      - crawler  # Only starts with: docker compose --profile crawler up
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.100.0

@@ -1,0 +1,161 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    branches: [main]
+    types: [completed]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  CDK_DEFAULT_REGION: us-east-1
+  NODE_VERSION: "22"
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  pre-check:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    outputs:
+      should-deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+      - id: check
+        run: echo "deploy=true" >> $GITHUB_OUTPUT
+
+  build-and-push:
+    runs-on: ubuntu-latest
+    needs: [pre-check]
+    if: needs.pre-check.outputs.should-deploy == 'true'
+    strategy:
+      matrix:
+        service: [web-shell, platform-api, interview-runtime, ai-job-worker, crawler-task]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/aws-debut-prod-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: deploy-${{ matrix.service }}
+
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./packages/${{ matrix.service }}
+          push: true
+          tags: |
+            ${{ env.ECR_REGISTRY }}/aws-debut/${{ matrix.service }}:${{ github.sha }}
+            ${{ env.ECR_REGISTRY }}/aws-debut/${{ matrix.service }}:latest
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+
+  cdk-deploy:
+    runs-on: ubuntu-latest
+    needs: [build-and-push]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: packages/pnpm-lock.yaml
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/aws-debut-prod-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: cdk-deploy
+
+      - name: Install dependencies
+        working-directory: packages
+        run: pnpm install --frozen-lockfile
+
+      - name: CDK Deploy
+        working-directory: packages/infra
+        run: |
+          npx cdk deploy --all \
+            --require-approval never \
+            --context environment=prod \
+            --context githubOrg=${{ github.repository_owner }} \
+            --context githubRepo=${{ github.event.repository.name }}
+        env:
+          CDK_DEFAULT_ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+
+      - name: Update ECS services with new images
+        run: |
+          for SERVICE in web-shell platform-api interview-runtime ai-job-worker; do
+            echo "Updating $SERVICE..."
+            aws ecs update-service \
+              --cluster aws-debut-prod \
+              --service aws-debut-$SERVICE \
+              --force-new-deployment \
+              --region ${{ env.AWS_REGION }} || true
+          done
+
+  smoke-test:
+    runs-on: ubuntu-latest
+    needs: [cdk-deploy]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/aws-debut-prod-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: smoke-test
+
+      - name: Get ALB DNS
+        id: alb
+        run: |
+          ALB_DNS=$(aws cloudformation describe-stacks \
+            --stack-name AwsDebutEdge \
+            --query 'Stacks[0].Outputs[?ExportName==`AwsDebut-AlbDns`].OutputValue' \
+            --output text --region ${{ env.AWS_REGION }})
+          echo "dns=$ALB_DNS" >> $GITHUB_OUTPUT
+
+      - name: Run smoke tests
+        run: |
+          chmod +x scripts/smoke-test.sh
+          ./scripts/smoke-test.sh "${{ steps.alb.outputs.dns }}"
+
+  rollback:
+    runs-on: ubuntu-latest
+    needs: [smoke-test]
+    if: failure()
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/aws-debut-prod-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: rollback
+
+      - name: Execute rollback
+        run: |
+          chmod +x scripts/rollback.sh
+          ./scripts/rollback.sh
+        env:
+          AWS_REGION: ${{ env.AWS_REGION }}
+          CLUSTER_NAME: aws-debut-prod
