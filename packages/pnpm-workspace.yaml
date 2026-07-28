@@ -4,3 +4,4 @@ packages:
   - "web-shell"
   - "workspace-server"
   - "infra"
+  - "e2e"

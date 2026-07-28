@@ -1,0 +1,19 @@
+{
+  "name": "@aws-debut/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:visual": "playwright test --project=chromium visual/",
+    "test:a11y": "playwright test --project=chromium a11y/",
+    "test:all-browsers": "playwright test --project=chromium --project=firefox --project=webkit",
+    "report": "playwright show-report",
+    "install-browsers": "playwright install --with-deps"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.48.0",
+    "typescript": "^5.7.0"
+  }
+}
