@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getPortfolios } from "@/lib/api";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PortfolioFilter } from "./portfolio-filter";
 
 export default async function PortfoliosPage() {
   const portfolios = await getPortfolios();
@@ -17,33 +19,20 @@ export default async function PortfoliosPage() {
       </div>
 
       {portfolios.length === 0 ? (
-        <div className="rounded-xl bg-white p-12 text-center shadow-sm">
-          <p className="text-gray-500">No portfolios yet. Create your first showcase.</p>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {portfolios.map((portfolio) => (
+        <EmptyState
+          title="No portfolios yet"
+          description="Create your first showcase to display your work."
+          action={
             <Link
-              key={portfolio.id}
-              href={`/career/portfolios/${portfolio.id}`}
-              className="rounded-xl bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+              href="/career/portfolios/new"
+              className="inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             >
-              <h3 className="font-semibold text-gray-900">{portfolio.title}</h3>
-              <p className="mt-1 text-sm text-gray-500">/{portfolio.slug}</p>
-              <div className="mt-3">
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    portfolio.published
-                      ? "bg-green-100 text-green-700"
-                      : "bg-gray-100 text-gray-600"
-                  }`}
-                >
-                  {portfolio.published ? "Published" : "Draft"}
-                </span>
-              </div>
+              Create Portfolio
             </Link>
-          ))}
-        </div>
+          }
+        />
+      ) : (
+        <PortfolioFilter portfolios={portfolios} />
       )}
     </div>
   );

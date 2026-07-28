@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getCoverLetter } from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
+import { CoverLetterDetail } from "./detail";
 
 export default async function CoverLetterDetailPage({
   params,
@@ -18,24 +20,31 @@ export default async function CoverLetterDetailPage({
       </div>
 
       <div className="rounded-xl bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-gray-900">{letter.title}</h1>
-        <p className="mt-2 text-gray-600">
-          {letter.company} - {letter.jobTitle}
-        </p>
-        <div className="mt-4">
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-              letter.status === "completed"
-                ? "bg-green-100 text-green-700"
-                : "bg-yellow-100 text-yellow-700"
-            }`}
-          >
-            {letter.status}
-          </span>
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{letter.title}</h1>
+            <p className="mt-2 text-gray-600">
+              {letter.company} &middot; {letter.jobTitle}
+            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <Badge variant={letter.status === "completed" ? "success" : "warning"}>
+                {letter.status}
+              </Badge>
+              <span className="text-xs text-gray-400">
+                Created {new Date(letter.createdAt).toLocaleDateString()}
+              </span>
+            </div>
+          </div>
         </div>
-        <p className="mt-6 text-xs text-gray-400">
-          Created {new Date(letter.createdAt).toLocaleDateString()}
-        </p>
+      </div>
+
+      <div className="mt-6">
+        <CoverLetterDetail
+          id={letter.id}
+          initialStatus={letter.status}
+          company={letter.company}
+          jobTitle={letter.jobTitle}
+        />
       </div>
     </div>
   );

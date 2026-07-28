@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getResume } from "@/lib/api";
+import { Badge } from "@/components/ui/badge";
 import { ResumeActions } from "./actions";
+import { ResumeEditor } from "./editor";
 
 export default async function ResumeDetailPage({
   params,
@@ -9,6 +11,12 @@ export default async function ResumeDetailPage({
 }) {
   const { id } = await params;
   const resume = await getResume(id);
+
+  const statusVariant = resume.status === "active"
+    ? "success"
+    : resume.status === "draft"
+      ? "warning"
+      : "default";
 
   return (
     <div>
@@ -22,26 +30,20 @@ export default async function ResumeDetailPage({
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{resume.title}</h1>
-            <span
-              className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
-                resume.status === "active"
-                  ? "bg-green-100 text-green-700"
-                  : resume.status === "draft"
-                    ? "bg-yellow-100 text-yellow-700"
-                    : "bg-gray-100 text-gray-600"
-              }`}
-            >
-              {resume.status}
-            </span>
+            <div className="mt-2 flex items-center gap-3">
+              <Badge variant={statusVariant}>{resume.status}</Badge>
+              <span className="text-xs text-gray-400">
+                Created {new Date(resume.createdAt).toLocaleDateString()} | Updated{" "}
+                {new Date(resume.updatedAt).toLocaleDateString()}
+              </span>
+            </div>
           </div>
           <ResumeActions id={resume.id} status={resume.status} />
         </div>
-        <div className="mt-6 border-t border-gray-100 pt-6">
-          <p className="text-sm text-gray-500">
-            Created {new Date(resume.createdAt).toLocaleDateString()} | Updated{" "}
-            {new Date(resume.updatedAt).toLocaleDateString()}
-          </p>
-        </div>
+      </div>
+
+      <div className="mt-6">
+        <ResumeEditor resumeId={resume.id} />
       </div>
     </div>
   );
