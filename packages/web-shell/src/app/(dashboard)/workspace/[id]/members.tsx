@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 
 interface Member {
@@ -18,6 +18,7 @@ interface MembersProps {
 }
 
 export function Members({ documentId, open, onClose }: MembersProps) {
+  const api = usePlatformApi();
   const [members, setMembers] = useState<Member[]>([
     { id: "1", email: "owner@example.com", name: "You", role: "owner" },
   ]);
@@ -26,11 +27,8 @@ export function Members({ documentId, open, onClose }: MembersProps) {
   const { mutate: inviteMember, loading: inviting } = useApiMutation<
     Member,
     { email: string; role: string }
-  >((data) =>
-    apiClient<Member>(`/workspaces/${documentId}/members`, {
-      method: "POST",
-      body: JSON.stringify(data),
-    })
+  >((data: { email: string; role: string }) =>
+    api.post<Member>(`/workspaces/${documentId}/members`, data)
   );
 
   async function handleInvite(e: React.FormEvent) {
@@ -46,19 +44,14 @@ export function Members({ documentId, open, onClose }: MembersProps) {
   }
 
   function handleRoleChange(memberId: string, newRole: Member["role"]) {
-    apiClient(`/workspaces/${documentId}/members/${memberId}`, {
-      method: "PATCH",
-      body: JSON.stringify({ role: newRole }),
-    }).catch(() => {});
+    api.patch(`/workspaces/${documentId}/members/${memberId}`, { role: newRole }).catch(() => {});
     setMembers((prev) =>
       prev.map((m) => (m.id === memberId ? { ...m, role: newRole } : m))
     );
   }
 
   function handleRemove(memberId: string) {
-    apiClient(`/workspaces/${documentId}/members/${memberId}`, {
-      method: "DELETE",
-    }).catch(() => {});
+    api.delete(`/workspaces/${documentId}/members/${memberId}`).catch(() => {});
     setMembers((prev) => prev.filter((m) => m.id !== memberId));
   }
 

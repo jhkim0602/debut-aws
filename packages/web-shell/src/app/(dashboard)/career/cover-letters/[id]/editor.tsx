@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 
 interface CoverLetterEditorProps {
   coverLetterId: string;
@@ -16,6 +16,7 @@ export function CoverLetterEditor({
   company,
   jobTitle,
 }: CoverLetterEditorProps) {
+  const api = usePlatformApi();
   const [content, setContent] = useState("");
   const [savedContent, setSavedContent] = useState("");
   const [saving, setSaving] = useState(false);
@@ -31,10 +32,7 @@ export function CoverLetterEditor({
     async (text: string) => {
       setSaving(true);
       try {
-        await apiClient(`/cover-letters/${coverLetterId}/content`, {
-          method: "PUT",
-          body: JSON.stringify({ content: text }),
-        });
+        await api.put(`/cover-letters/${coverLetterId}/content`, { content: text });
         setSavedContent(text);
         setLastSaved(new Date());
         setHasChanges(false);
@@ -91,12 +89,9 @@ export function CoverLetterEditor({
   async function handleAiAssist() {
     setAiAssisting(true);
     try {
-      const result = await apiClient<{ content: string }>(
+      const result = await api.post<{ content: string }>(
         `/cover-letters/${coverLetterId}/ai-assist`,
-        {
-          method: "POST",
-          body: JSON.stringify({ currentContent: content, company, jobTitle }),
-        }
+        { currentContent: content, company, jobTitle }
       );
       setContent(result.content);
       setHasChanges(true);

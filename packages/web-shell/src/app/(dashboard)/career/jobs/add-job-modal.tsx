@@ -2,8 +2,8 @@
 
 import { useState, useCallback } from "react";
 import { Modal } from "@/components/ui/modal";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
-import { apiClient } from "@/lib/api-client";
 import type { Job } from "@/lib/api";
 
 interface AddJobModalProps {
@@ -20,6 +20,7 @@ const statusOptions: { value: Job["status"]; label: string }[] = [
 ];
 
 export function AddJobModal({ open, onClose, onSuccess }: AddJobModalProps) {
+  const api = usePlatformApi();
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
   const [url, setUrl] = useState("");
@@ -29,12 +30,8 @@ export function AddJobModal({ open, onClose, onSuccess }: AddJobModalProps) {
 
   const createMutation = useApiMutation<Job, Partial<Job>>(
     useCallback(
-      (data: Partial<Job>) =>
-        apiClient<Job>("/jobs", {
-          method: "POST",
-          body: JSON.stringify(data),
-        }),
-      []
+      (data: Partial<Job>) => api.post<Job>("/jobs", data),
+      [api]
     )
   );
 

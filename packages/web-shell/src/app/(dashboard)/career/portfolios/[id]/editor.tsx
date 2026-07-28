@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { Modal } from "@/components/ui/modal";
 
@@ -24,6 +24,7 @@ function generateId(): string {
 }
 
 export function PortfolioEditor({ portfolioId }: PortfolioEditorProps) {
+  const api = usePlatformApi();
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [editingItem, setEditingItem] = useState<PortfolioItem | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -33,11 +34,8 @@ export function PortfolioEditor({ portfolioId }: PortfolioEditorProps) {
   const saveMutation = useApiMutation<void, PortfolioItem[]>(
     useCallback(
       (updatedItems: PortfolioItem[]) =>
-        apiClient<void>(`/portfolios/${portfolioId}/items`, {
-          method: "PUT",
-          body: JSON.stringify({ items: updatedItems }),
-        }),
-      [portfolioId]
+        api.put<void>(`/portfolios/${portfolioId}/items`, { items: updatedItems }),
+      [api, portfolioId]
     )
   );
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
-import { apiClient } from "@/lib/api-client";
 import type { Profile } from "@/lib/api";
 
 interface ProfileEditorProps {
@@ -17,6 +17,7 @@ interface SocialLink {
 }
 
 export function ProfileEditor({ profile, onSaved, onCancel }: ProfileEditorProps) {
+  const api = usePlatformApi();
   const [name, setName] = useState(profile.name);
   const [bio, setBio] = useState(profile.bio);
   const [avatar, setAvatar] = useState(profile.avatar);
@@ -26,10 +27,7 @@ export function ProfileEditor({ profile, onSaved, onCancel }: ProfileEditorProps
 
   const { mutate, loading, error } = useApiMutation(
     (data: Partial<Profile>) =>
-      apiClient<Profile>("/profile", {
-        method: "PATCH",
-        body: JSON.stringify(data),
-      })
+      api.patch<Profile>("/profile", data)
   );
 
   function addSkill() {

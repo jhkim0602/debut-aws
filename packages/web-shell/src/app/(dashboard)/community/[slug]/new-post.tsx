@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
-import { apiClient } from "@/lib/api-client";
 import type { Post } from "@/lib/api";
 
 interface NewPostFormProps {
@@ -14,13 +14,11 @@ interface NewPostFormProps {
 export function NewPostForm({ communityId, onCreated, onCancel }: NewPostFormProps) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const api = usePlatformApi();
 
   const { mutate, loading, error } = useApiMutation(
     (data: { title: string; content: string }) =>
-      apiClient<Post>(`/communities/${communityId}/posts`, {
-        method: "POST",
-        body: JSON.stringify(data),
-      })
+      api.post<Post>(`/communities/${communityId}/posts`, data)
   );
 
   async function handleSubmit(e: React.FormEvent) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 
 interface ResumeSection {
   id: string;
@@ -45,6 +45,7 @@ function createDefaultSections(): ResumeSection[] {
 }
 
 export function ResumeEditor({ resumeId }: { resumeId: string }) {
+  const api = usePlatformApi();
   const [sections, setSections] = useState<ResumeSection[]>(createDefaultSections);
   const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
@@ -67,17 +68,14 @@ export function ResumeEditor({ resumeId }: { resumeId: string }) {
   const saveContent = useCallback(async (updatedSections: ResumeSection[]) => {
     setSaving(true);
     try {
-      await apiClient(`/resumes/${resumeId}/sections`, {
-        method: "PUT",
-        body: JSON.stringify({ sections: updatedSections }),
-      });
+      await api.put(`/resumes/${resumeId}/sections`, { sections: updatedSections });
       setLastSaved(new Date());
     } catch {
       // Save failed silently - user sees no "saved" indicator update
     } finally {
       setSaving(false);
     }
-  }, [resumeId]);
+  }, [api, resumeId]);
 
   const scheduleSave = useCallback((updatedSections: ResumeSection[]) => {
     if (saveTimerRef.current) {

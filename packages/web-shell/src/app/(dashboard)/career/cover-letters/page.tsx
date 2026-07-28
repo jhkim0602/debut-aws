@@ -1,81 +1,121 @@
+"use client";
+
+import { useState, useMemo } from "react";
 import Link from "next/link";
-import { getCoverLetters } from "@/lib/api";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
+import { useAsyncData } from "@/hooks/use-async-data";
+import { AsyncCollection } from "@/components/patterns/async-collection";
+import { TabsAndFilters } from "@/components/patterns/tabs-and-filters";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { CoverLetterCreateButton } from "./create-button";
 
-export default async function CoverLettersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
-  const { status: filterStatus } = await searchParams;
-  const letters = await getCoverLetters();
+interface CoverLetter {
+  id: string;
+  title: string;
+  jobTitle: string;
+  company: string;
+  status: "draft" | "completed";
+  createdAt: string;
+}
 
-  const filteredLetters = filterStatus && filterStatus !== "all"
-    ? letters.filter((l) => l.status === filterStatus)
-    : letters;
+const FILTER_ITEMS = [
+  { id: "all", label: "All" },
+  { id: "draft", label: "Draft" },
+  { id: "completed", label: "Completed" },
+];
+
+/**
+ * Cover Letters list page — W5 Career archetype
+ * States: N/L/E/X per mockups.md
+ * Accessibility: h1, filter aria-pressed, list structure
+ */
+export default function CoverLettersPage() {
+  const api = usePlatformApi();
+  const { data: letters, status, error, correlationId, retry } = useAsyncData<CoverLetter>(
+    () => api.get<CoverLetter[]>("/cover-letters")
+  );
+  const [filter, setFilter] = useState("all");
+
+  const filtered = useMemo(() => {
+    if (filter === "all") return letters;
+    return letters.filter((l) => l.status === filter);
+  }, [letters, filter]);
+
+  const collectionStatus = status === "ready" && filtered.length === 0 ? "empty" : status;
 
   return (
     <div>
+      {/* Page header */}
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Cover Letters</h1>
-        <CoverLetterCreateButton />
+        <Link
+          href="/career/cover-letters/new"
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        >
+          New Cover Letter
+        </Link>
       </div>
 
-      <div className="mb-4 flex gap-2">
-        {(["all", "draft", "completed"] as const).map((s) => (
-          <Link
-            key={s}
-            href={s === "all" ? "/career/cover-letters" : `/career/cover-letters?status=${s}`}
-            className={`rounded-full px-3 py-1 text-sm font-medium ${
-              (filterStatus || "all") === s
-                ? "bg-blue-100 text-blue-700"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-            }`}
-          >
-            {s.charAt(0).toUpperCase() + s.slice(1)}
-          </Link>
-        ))}
-      </div>
-
-      {filteredLetters.length === 0 ? (
-        <EmptyState
-          title="No cover letters"
-          description={
-            filterStatus && filterStatus !== "all"
-              ? `No ${filterStatus} cover letters found.`
-              : "Create your first cover letter to get started."
-          }
-        />
-      ) : (
-        <div className="space-y-3">
-          {filteredLetters.map((letter) => (
-            <Link
-              key={letter.id}
-              href={`/career/cover-letters/${letter.id}`}
-              className="block rounded-xl bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-semibold text-gray-900">{letter.title}</h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    {letter.company} &middot; {letter.jobTitle}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Badge variant={letter.status === "completed" ? "success" : "warning"}>
-                    {letter.status}
-                  </Badge>
-                  <span className="text-xs text-gray-400">
-                    {new Date(letter.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
+      {/* Filters */}
+      {status === "ready" && (
+        <div className="mb-4">
+          <TabsAndFilters
+            items={FILTER_ITEMS}
+            selected={filter}
+            onChange={setFilter}
+            mode="filters"
+          />
         </div>
       )}
+
+      {/* Cover letters list */}
+      <AsyncCollection<CoverLetter>
+        status={collectionStatus}
+        items={filtered}
+        keyExtractor={(l) => l.id}
+        emptyTitle="No cover letters"
+        emptyDescription={
+          filter !== "all"
+            ? `No ${filter} cover letters found.`
+            : "Create your first cover letter to get started."
+        }
+        emptyAction={
+          filter === "all" ? (
+            <Link
+              href="/career/cover-letters/new"
+              className="inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              New Cover Letter
+            </Link>
+          ) : undefined
+        }
+        errorMessage={error ?? "Failed to load cover letters."}
+        onRetry={retry}
+        correlationId={correlationId ?? undefined}
+        gridCols="space-y-3"
+        renderItem={(letter) => (
+          <Link
+            href={`/career/cover-letters/${letter.id}`}
+            className="block rounded-xl bg-white p-5 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold text-gray-900">{letter.title}</h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  {letter.company} &middot; {letter.jobTitle}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge variant={letter.status === "completed" ? "success" : "warning"}>
+                  {letter.status}
+                </Badge>
+                <span className="text-xs text-gray-400">
+                  {new Date(letter.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+            </div>
+          </Link>
+        )}
+      />
     </div>
   );
 }

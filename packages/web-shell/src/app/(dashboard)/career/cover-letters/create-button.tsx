@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui/modal";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import type { CoverLetter } from "@/lib/api";
 
@@ -15,6 +15,7 @@ const TEMPLATES = [
 
 export function CoverLetterCreateButton() {
   const router = useRouter();
+  const api = usePlatformApi();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
@@ -23,14 +24,8 @@ export function CoverLetterCreateButton() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const createMutation = useApiMutation(
-    useCallback(
-      (data: { title: string; company: string; jobTitle: string; template: string }) =>
-        apiClient<CoverLetter>("/cover-letters", {
-          method: "POST",
-          body: JSON.stringify(data),
-        }),
-      []
-    )
+    (data: { title: string; company: string; jobTitle: string; template: string }) =>
+      api.post<CoverLetter>("/cover-letters", data)
   );
 
   function validate(): boolean {

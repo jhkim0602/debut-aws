@@ -2,7 +2,7 @@
 
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import type { Community, Post } from "@/lib/api";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +14,7 @@ export default function CommunityDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
+  const api = usePlatformApi();
   const [community, setCommunity] = useState<Community | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,9 +23,9 @@ export default function CommunityDetailPage({
   useEffect(() => {
     async function load() {
       try {
-        const comm = await apiClient<Community>(`/communities/${slug}`);
+        const comm = await api.get<Community>(`/communities/${slug}`);
         setCommunity(comm);
-        const communityPosts = await apiClient<Post[]>(
+        const communityPosts = await api.get<Post[]>(
           `/communities/${comm.id}/posts`
         );
         setPosts(communityPosts);
@@ -35,7 +36,7 @@ export default function CommunityDetailPage({
       }
     }
     load();
-  }, [slug]);
+  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handlePostCreated(post: Post) {
     setPosts((prev) => [post, ...prev]);

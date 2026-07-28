@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useCallback } from "react";
-import { apiClient } from "@/lib/api-client";
-import { Modal } from "@/components/ui/modal";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
+import { Modal } from "@/components/ui/modal";
 import type { Resume } from "@/lib/api";
 
 interface ResumeActionsProps {
@@ -14,26 +14,24 @@ interface ResumeActionsProps {
 
 export function ResumeActions({ id, status }: ResumeActionsProps) {
   const router = useRouter();
+  const api = usePlatformApi();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
 
   const activateMutation = useApiMutation(
-    useCallback(() => apiClient<Resume>(`/resumes/${id}/activate`, { method: "PATCH" }), [id])
+    useCallback(() => api.patch<Resume>(`/resumes/${id}/activate`), [api, id])
   );
 
   const archiveMutation = useApiMutation(
-    useCallback(() => apiClient<Resume>(`/resumes/${id}/archive`, { method: "PATCH" }), [id])
+    useCallback(() => api.patch<Resume>(`/resumes/${id}/archive`), [api, id])
   );
 
   const deleteMutation = useApiMutation(
-    useCallback(() => apiClient<void>(`/resumes/${id}`, { method: "DELETE" }), [id])
+    useCallback(() => api.delete(`/resumes/${id}`), [api, id])
   );
 
   const exportMutation = useApiMutation(
-    useCallback((format: string) => apiClient<{ jobId: string }>(`/resumes/${id}/export`, {
-      method: "POST",
-      body: JSON.stringify({ format }),
-    }), [id])
+    useCallback((format: string) => api.post<{ jobId: string }>(`/resumes/${id}/export`, { format }), [api, id])
   );
 
   async function handleActivate() {

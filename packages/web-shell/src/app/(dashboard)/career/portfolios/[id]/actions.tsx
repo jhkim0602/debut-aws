@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { Modal } from "@/components/ui/modal";
 import type { Portfolio } from "@/lib/api";
@@ -15,31 +15,28 @@ interface PortfolioActionsProps {
 
 export function PortfolioActions({ id, published, slug }: PortfolioActionsProps) {
   const router = useRouter();
+  const api = usePlatformApi();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const publishMutation = useApiMutation<Portfolio, void>(
     useCallback(
-      () => apiClient<Portfolio>(`/portfolios/${id}/publish`, { method: "PATCH" }),
-      [id]
+      () => api.patch<Portfolio>(`/portfolios/${id}/publish`),
+      [api, id]
     )
   );
 
   const unpublishMutation = useApiMutation<Portfolio, void>(
     useCallback(
-      () =>
-        apiClient<Portfolio>(`/portfolios/${id}`, {
-          method: "PATCH",
-          body: JSON.stringify({ published: false }),
-        }),
-      [id]
+      () => api.patch<Portfolio>(`/portfolios/${id}`, { published: false }),
+      [api, id]
     )
   );
 
   const deleteMutation = useApiMutation<void, void>(
     useCallback(
-      () => apiClient<void>(`/portfolios/${id}`, { method: "DELETE" }),
-      [id]
+      () => api.delete(`/portfolios/${id}`),
+      [api, id]
     )
   );
 

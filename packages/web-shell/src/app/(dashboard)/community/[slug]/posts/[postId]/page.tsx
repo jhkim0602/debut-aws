@@ -2,7 +2,7 @@
 
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import type { Community, Post } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -14,6 +14,7 @@ export default function PostDetailPage({
   params: Promise<{ slug: string; postId: string }>;
 }) {
   const { slug, postId } = use(params);
+  const api = usePlatformApi();
   const [community, setCommunity] = useState<Community | null>(null);
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
@@ -23,12 +24,12 @@ export default function PostDetailPage({
   useEffect(() => {
     async function load() {
       try {
-        const comm = await apiClient<Community>(`/communities/${slug}`);
+        const comm = await api.get<Community>(`/communities/${slug}`);
         setCommunity(comm);
-        const posts = await apiClient<Post[]>(
+        const posts = await api.get<Post[]>(
           `/communities/${comm.id}/posts`
         );
-        const found = posts.find((p) => p.id === postId);
+        const found = posts.find((p: Post) => p.id === postId);
         setPost(found || null);
       } catch {
         // handled by empty state
@@ -37,7 +38,7 @@ export default function PostDetailPage({
       }
     }
     load();
-  }, [slug, postId]);
+  }, [slug, postId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function toggleLike() {
     setLiked((prev) => !prev);

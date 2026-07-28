@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import type { Resume } from "@/lib/api";
 
 const TEMPLATES = [
@@ -15,6 +15,7 @@ const TEMPLATES = [
 
 export default function NewResumePage() {
   const router = useRouter();
+  const api = usePlatformApi();
   const [title, setTitle] = useState("");
   const [template, setTemplate] = useState("blank");
   const [targetRole, setTargetRole] = useState("");
@@ -41,10 +42,7 @@ export default function NewResumePage() {
 
     setSubmitting(true);
     try {
-      await apiClient<Resume>("/resumes", {
-        method: "POST",
-        body: JSON.stringify({ title: title.trim(), template, targetRole: targetRole.trim() || undefined }),
-      });
+      await api.post<Resume>("/resumes", { title: title.trim(), template, targetRole: targetRole.trim() || undefined });
       router.push("/career/resumes");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create resume");

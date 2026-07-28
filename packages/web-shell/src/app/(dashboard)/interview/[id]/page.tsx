@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { Badge } from "@/components/ui/badge";
 import { InterviewSession } from "./session";
 
@@ -32,22 +32,21 @@ const typeBadgeVariant: Record<Interview["type"], "info" | "warning" | "error"> 
 export default function InterviewDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const api = usePlatformApi();
   const [interview, setInterview] = useState<Interview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiClient<Interview>(`/interviews/${params.id}`)
+    api.get<Interview>(`/interviews/${params.id}`)
       .then(setInterview)
-      .catch((err) => setError(err.message))
+      .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [params.id]);
+  }, [params.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleCancel() {
     if (!interview) return;
-    apiClient<Interview>(`/interviews/${interview.id}/cancel`, {
-      method: "PATCH",
-    })
+    api.patch<Interview>(`/interviews/${interview.id}/cancel`)
       .then(setInterview)
       .catch(() => {});
   }

@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui/modal";
-import { apiClient } from "@/lib/api-client";
-import { useApiMutation } from "@/hooks/use-api-mutation";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 
 interface NewSessionModalProps {
   open: boolean;
@@ -13,12 +12,6 @@ interface NewSessionModalProps {
 
 type InterviewType = "behavioral" | "technical" | "system-design";
 type Difficulty = "easy" | "medium" | "hard";
-
-interface CreateInterviewPayload {
-  title: string;
-  type: InterviewType;
-  difficulty: Difficulty;
-}
 
 interface Interview {
   id: string;
@@ -29,23 +22,22 @@ interface Interview {
 
 export function NewSessionModal({ open, onClose }: NewSessionModalProps) {
   const router = useRouter();
+  const api = usePlatformApi();
   const [title, setTitle] = useState("");
   const [type, setType] = useState<InterviewType>("behavioral");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-
-  const { mutate, loading } = useApiMutation<Interview, CreateInterviewPayload>(
-    (data) =>
-      apiClient<Interview>("/interviews", {
-        method: "POST",
-        body: JSON.stringify(data),
-      })
-  );
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
+
+    setLoading(true);
+    setError(null);
+
     try {
-      const interview = await mutate({
+      const interview = await api.post<Interview>("/interviews", {
         title: title.trim(),
         type,
         difficulty,
@@ -55,28 +47,18 @@ export function NewSessionModal({ open, onClose }: NewSessionModalProps) {
       setType("behavioral");
       setDifficulty("medium");
       router.push(`/interview/${interview.id}`);
-      router.refresh();
-    } catch {
-      // Error handled by mutation state
+    } catch (err: unknown) {
+      const apiErr = err as { message?: string };
+      setError(apiErr.message ?? "Failed to create session.");
+    } finally {
+      setLoading(false);
     }
   }
 
   const types: { value: InterviewType; label: string; description: string }[] = [
-    {
-      value: "behavioral",
-      label: "Behavioral",
-      description: "STAR method, leadership, conflict resolution",
-    },
-    {
-      value: "technical",
-      label: "Technical",
-      description: "Coding, algorithms, data structures",
-    },
-    {
-      value: "system-design",
-      label: "System Design",
-      description: "Architecture, scalability, trade-offs",
-    },
+    { value: "behavioral", label: "Behavioral", description: "STAR method, leadership, conflict resolution" },
+    { value: "technical", label: "Technical", description: "Coding, algorithms, data structures" },
+    { value: "system-design", label: "System Design", description: "Architecture, scalability, trade-offs" },
   ];
 
   const difficulties: { value: Difficulty; label: string }[] = [
@@ -87,13 +69,15 @@ export function NewSessionModal({ open, onClose }: NewSessionModalProps) {
 
   return (
     <Modal open={open} onClose={onClose} title="New Practice Session">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        {error && (
+          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+            {error}
+          </div>
+        )}
         <div>
-          <label
-            htmlFor="session-title"
-            className="block text-sm font-medium text-gray-700"
-          >
-            Topic / Title
+          <label htmlFor="session-title" className="block text-sm font-medium text-gray-700">
+            Topic / Title <span className="text-red-500" aria-label="required">*</span>
           </label>
           <input
             id="session-title"
@@ -102,14 +86,13 @@ export function NewSessionModal({ open, onClose }: NewSessionModalProps) {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., React Performance Optimization"
             required
+            aria-required="true"
             className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Type
-          </label>
+        <fieldset>
+          <legend className="block text-sm font-medium text-gray-700">Type</legend>
           <div className="mt-2 space-y-2">
             {types.map((t) => (
               <label
@@ -135,12 +118,10 @@ export function NewSessionModal({ open, onClose }: NewSessionModalProps) {
               </label>
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Difficulty
-          </label>
+        <fieldset>
+          <legend className="block text-sm font-medium text-gray-700">Difficulty</legend>
           <div className="mt-2 flex gap-2">
             {difficulties.map((d) => (
               <button
@@ -152,12 +133,13 @@ export function NewSessionModal({ open, onClose }: NewSessionModalProps) {
                     ? "border-blue-500 bg-blue-50 text-blue-700"
                     : "border-gray-200 text-gray-700 hover:border-gray-300"
                 }`}
+                aria-pressed={difficulty === d.value}
               >
                 {d.label}
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
         <div className="flex justify-end gap-3 pt-2">
           <button
@@ -170,7 +152,8 @@ export function NewSessionModal({ open, onClose }: NewSessionModalProps) {
           <button
             type="submit"
             disabled={!title.trim() || loading}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-disabled={loading}
           >
             {loading ? "Creating..." : "Create"}
           </button>

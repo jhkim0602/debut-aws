@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useCallback } from "react";
 import Link from "next/link";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import type { Portfolio } from "@/lib/api";
 
@@ -47,6 +47,7 @@ function isValidSlug(slug: string): boolean {
 
 export default function NewPortfolioPage() {
   const router = useRouter();
+  const api = usePlatformApi();
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [slugManual, setSlugManual] = useState(false);
@@ -57,11 +58,8 @@ export default function NewPortfolioPage() {
   const createMutation = useApiMutation<Portfolio, Partial<Portfolio>>(
     useCallback(
       (data: Partial<Portfolio>) =>
-        apiClient<Portfolio>("/portfolios", {
-          method: "POST",
-          body: JSON.stringify(data),
-        }),
-      []
+        api.post<Portfolio>("/portfolios", data),
+      [api]
     )
   );
 

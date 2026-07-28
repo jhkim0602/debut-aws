@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Portfolio } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 
 type Filter = "all" | "published" | "drafts";
 
@@ -29,10 +29,12 @@ export function PortfolioFilter({ portfolios }: PortfolioFilterProps) {
     drafts: portfolios.filter((p) => !p.published).length,
   };
 
+  const api = usePlatformApi();
+
   async function handleQuickPublish(id: string, e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    await apiClient<Portfolio>(`/portfolios/${id}/publish`, { method: "PATCH" });
+    await api.patch(`/portfolios/${id}/publish`);
     router.refresh();
   }
 

@@ -3,8 +3,8 @@
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import type { Job } from "@/lib/api";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
-import { apiClient } from "@/lib/api-client";
 
 interface JobActionsProps {
   job: Job;
@@ -39,6 +39,7 @@ const statusTransitions: Record<Job["status"], { value: Job["status"]; label: st
 
 export function JobActions({ job }: JobActionsProps) {
   const router = useRouter();
+  const api = usePlatformApi();
   const [isEditing, setIsEditing] = useState(false);
   const [editedNotes, setEditedNotes] = useState(job.notes || "");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -47,37 +48,31 @@ export function JobActions({ job }: JobActionsProps) {
   const statusMutation = useApiMutation<Job, { id: string; status: Job["status"] }>(
     useCallback(
       ({ id, status }: { id: string; status: Job["status"] }) =>
-        apiClient<Job>(`/jobs/${id}/status`, {
-          method: "PATCH",
-          body: JSON.stringify({ status }),
-        }),
-      []
+        api.patch<Job>(`/jobs/${id}/status`, { status }),
+      [api]
     )
   );
 
   const bookmarkMutation = useApiMutation<void, { id: string; action: "POST" | "DELETE" }>(
     useCallback(
       ({ id, action }: { id: string; action: "POST" | "DELETE" }) =>
-        apiClient<void>(`/jobs/${id}/bookmark`, { method: action }),
-      []
+        action === "DELETE" ? api.delete(`/jobs/${id}/bookmark`) : api.post<void>(`/jobs/${id}/bookmark`),
+      [api]
     )
   );
 
   const notesMutation = useApiMutation<Job, { id: string; notes: string }>(
     useCallback(
       ({ id, notes }: { id: string; notes: string }) =>
-        apiClient<Job>(`/jobs/${id}`, {
-          method: "PATCH",
-          body: JSON.stringify({ notes }),
-        }),
-      []
+        api.patch<Job>(`/jobs/${id}`, { notes }),
+      [api]
     )
   );
 
   const deleteMutation = useApiMutation<void, string>(
     useCallback(
-      (id: string) => apiClient<void>(`/jobs/${id}`, { method: "DELETE" }),
-      []
+      (id: string) => api.delete(`/jobs/${id}`),
+      [api]
     )
   );
 

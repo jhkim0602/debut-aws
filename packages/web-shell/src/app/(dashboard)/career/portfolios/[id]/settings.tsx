@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { Modal } from "@/components/ui/modal";
 import type { Portfolio } from "@/lib/api";
@@ -19,6 +19,7 @@ function isValidSlug(value: string): boolean {
 
 export function PortfolioSettings({ id, slug: initialSlug, published: initialPublished }: PortfolioSettingsProps) {
   const router = useRouter();
+  const api = usePlatformApi();
   const [slug, setSlug] = useState(initialSlug);
   const [slugError, setSlugError] = useState("");
   const [published, setPublished] = useState(initialPublished);
@@ -28,18 +29,15 @@ export function PortfolioSettings({ id, slug: initialSlug, published: initialPub
   const updateMutation = useApiMutation<Portfolio, Partial<Portfolio>>(
     useCallback(
       (data: Partial<Portfolio>) =>
-        apiClient<Portfolio>(`/portfolios/${id}`, {
-          method: "PATCH",
-          body: JSON.stringify(data),
-        }),
-      [id]
+        api.patch<Portfolio>(`/portfolios/${id}`, data),
+      [api, id]
     )
   );
 
   const deleteMutation = useApiMutation<void, void>(
     useCallback(
-      () => apiClient<void>(`/portfolios/${id}`, { method: "DELETE" }),
-      [id]
+      () => api.delete(`/portfolios/${id}`),
+      [api, id]
     )
   );
 
@@ -67,7 +65,7 @@ export function PortfolioSettings({ id, slug: initialSlug, published: initialPub
   async function handleTogglePublished() {
     const newValue = !published;
     if (newValue) {
-      await apiClient<Portfolio>(`/portfolios/${id}/publish`, { method: "PATCH" });
+      await api.patch<Portfolio>(`/portfolios/${id}/publish`);
     } else {
       await updateMutation.mutate({ published: false });
     }

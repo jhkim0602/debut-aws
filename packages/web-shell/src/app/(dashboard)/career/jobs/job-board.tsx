@@ -4,8 +4,8 @@ import { useState, useCallback } from "react";
 import Link from "next/link";
 import type { Job } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
-import { apiClient } from "@/lib/api-client";
 
 interface JobBoardProps {
   jobs: Job[];
@@ -38,27 +38,23 @@ function isStale(createdAt: string, status: Job["status"]): boolean {
 }
 
 export function JobBoard({ jobs, onStatusChange, onBookmarkToggle }: JobBoardProps) {
+  const api = usePlatformApi();
   const [showArchived, setShowArchived] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   const statusMutation = useApiMutation<Job, { id: string; status: Job["status"] }>(
     useCallback(
       ({ id, status }: { id: string; status: Job["status"] }) =>
-        apiClient<Job>(`/jobs/${id}/status`, {
-          method: "PATCH",
-          body: JSON.stringify({ status }),
-        }),
-      []
+        api.patch<Job>(`/jobs/${id}/status`, { status }),
+      [api]
     )
   );
 
   const bookmarkMutation = useApiMutation<void, { id: string; bookmarked: boolean }>(
     useCallback(
       ({ id, bookmarked }: { id: string; bookmarked: boolean }) =>
-        apiClient<void>(`/jobs/${id}/bookmark`, {
-          method: bookmarked ? "DELETE" : "POST",
-        }),
-      []
+        bookmarked ? api.delete(`/jobs/${id}/bookmark`) : api.post<void>(`/jobs/${id}/bookmark`),
+      [api]
     )
   );
 

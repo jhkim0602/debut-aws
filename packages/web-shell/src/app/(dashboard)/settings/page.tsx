@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import type { Profile } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Modal } from "@/components/ui/modal";
@@ -20,6 +20,7 @@ interface ConnectedAccount {
 }
 
 export default function SettingsPage() {
+  const api = usePlatformApi();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -44,7 +45,7 @@ export default function SettingsPage() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   useEffect(() => {
-    apiClient<{ user: Record<string, unknown>; profile: Record<string, unknown> }>("/profile")
+    api.get<{ user: Record<string, unknown>; profile: Record<string, unknown> }>("/profile")
       .then((data) => {
         const p: Profile = {
           id: data.user.id as string,
@@ -60,17 +61,14 @@ export default function SettingsPage() {
       })
       .catch(() => setProfile(null))
       .finally(() => setLoading(false));
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleSaveAccount(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setSaved(false);
     try {
-      await apiClient("/profile", {
-        method: "PATCH",
-        body: JSON.stringify({ name, bio, avatar }),
-      });
+      await api.patch("/profile", { name, bio, avatar });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch {

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiClient } from "@/lib/api-client";
+import { usePlatformApi } from "@/adapters/platform-api.adapter";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { Modal } from "@/components/ui/modal";
 import type { CoverLetter } from "@/lib/api";
@@ -22,6 +22,7 @@ export function CoverLetterDetail({
   jobTitle,
 }: CoverLetterDetailProps) {
   const router = useRouter();
+  const api = usePlatformApi();
   const [status, setStatus] = useState(initialStatus);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showAiForm, setShowAiForm] = useState(false);
@@ -29,28 +30,16 @@ export function CoverLetterDetail({
   const [editMode, setEditMode] = useState(false);
 
   const completeMutation = useApiMutation(
-    useCallback(
-      () => apiClient<CoverLetter>(`/cover-letters/${id}/complete`, { method: "PATCH" }),
-      [id]
-    )
+    () => api.patch<CoverLetter>(`/cover-letters/${id}/complete`)
   );
 
   const deleteMutation = useApiMutation(
-    useCallback(
-      () => apiClient<void>(`/cover-letters/${id}`, { method: "DELETE" }),
-      [id]
-    )
+    () => api.delete(`/cover-letters/${id}`)
   );
 
   const aiGenerateMutation = useApiMutation(
-    useCallback(
-      (desc: string) =>
-        apiClient<{ content: string }>(`/cover-letters/${id}/generate`, {
-          method: "POST",
-          body: JSON.stringify({ jobDescription: desc }),
-        }),
-      [id]
-    )
+    (desc: string) =>
+      api.post<{ content: string }>(`/cover-letters/${id}/generate`, { jobDescription: desc })
   );
 
   async function handleToggleStatus() {
