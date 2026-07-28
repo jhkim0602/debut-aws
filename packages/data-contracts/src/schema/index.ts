@@ -13,5 +13,5 @@ export { workspaces, workspaceMembers, workspaceDocuments } from "./workspace.js
 export { communities, communityPosts, communityComments } from "./community.js";
 export { notifications, notificationPreferences } from "./notification.js";
 export { contentSources, contentItems, contentTags } from "./content.js";
-export { aiJobs, aiJobResults } from "./ai-job.js";
+export { aiJobs, aiJobResults, aiJobOutbox } from "./ai-job.js";
 export { crawlerTasks, crawlerResults } from "./crawler.js";

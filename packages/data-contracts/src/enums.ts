@@ -93,7 +93,8 @@ export const aiJobTypeEnum = pgEnum("ai_job_type", [
 ]);
 
 export const aiJobStatusEnum = pgEnum("ai_job_status", [
-  "pending",
+  "queue_pending",
+  "queued",
   "running",
   "completed",
   "failed",

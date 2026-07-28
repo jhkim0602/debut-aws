@@ -28,6 +28,7 @@ export {
   contentTags,
   aiJobs,
   aiJobResults,
+  aiJobOutbox,
   crawlerTasks,
   crawlerResults,
 } from "./schema/index.js";
@@ -84,6 +85,7 @@ import type {
   contentTags,
   aiJobs,
   aiJobResults,
+  aiJobOutbox,
   crawlerTasks,
   crawlerResults,
 } from "./schema/index.js";
@@ -167,6 +169,8 @@ export type AiJob = InferSelectModel<typeof aiJobs>;
 export type NewAiJob = InferInsertModel<typeof aiJobs>;
 export type AiJobResult = InferSelectModel<typeof aiJobResults>;
 export type NewAiJobResult = InferInsertModel<typeof aiJobResults>;
+export type AiJobOutboxEntry = InferSelectModel<typeof aiJobOutbox>;
+export type NewAiJobOutboxEntry = InferInsertModel<typeof aiJobOutbox>;
 
 // Crawler
 export type CrawlerTask = InferSelectModel<typeof crawlerTasks>;
